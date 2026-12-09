@@ -1176,7 +1176,7 @@
           <div class="home-card" data-open="video">
             <span class="home-icon">🎬</span>
             <h3>Create video</h3>
-            <p>Create short clips for TikTok and Reels.</p>
+            <p>Clips of 8, 16 or 24 seconds for TikTok, Reels and YouTube.</p>
           </div>
       
           <div class="home-card" data-open="audio">
@@ -1194,13 +1194,13 @@
           <div class="home-card" data-open="ad">
             <span class="home-icon">📣</span>
             <h3>Create ad</h3>
-            <p>Video ads for your product, ready for TikTok & Reels.</p>
+            <p>Video ads up to 24 seconds, script written by AI.</p>
           </div>
 
           <div class="home-card" data-open="film">
             <span class="home-icon">🎞️</span>
             <h3>Short film</h3>
-            <p>A story in several scenes with your character.</p>
+            <p>A story of up to 1 minute, in scenes, starring your character.</p>
           </div>
         </div>
       </section>
@@ -1401,6 +1401,20 @@
                   </div>
                 </div>
               </article>
+
+              <!-- 9 -->
+              <article class="char-card">
+                <div class="char-glow"></div>
+                <div class="char-img" style="background-image:url('images/dd.jpg');"></div>
+                <div class="char-body">
+                  <div class="char-name">Deep Blue</div>
+                  <div class="char-meta">Realistic · Great white shark</div>
+                  <div class="char-footer">
+                    <button class="btn-create-mini">Create</button>
+                    <span class="char-pill">Nature</span>
+                  </div>
+                </div>
+              </article>
             </div>
 
             <div class="show-all-row">
@@ -1408,8 +1422,18 @@
             </div>
 
           
+          <!-- PLANS & CREDITS -->
+          <div class="section-divider">
+            <h2>Plans & credits</h2>
+            <p>Every plan gives you monthly credits for every tool. Here is roughly what each plan makes — mix videos, films, images and music however you like.</p>
+          </div>
+          <section class="home-plans">
+            <div id="homePlans" class="upgrade-grid"></div>
+            <p class="home-note">Videos of 16 s and 24 s are made from 8-second clips that continue from each other and are joined into one video. A 1-minute short film is split into scenes that star your character.</p>
+          </section>
+
           <!-- FOOTER -->
-          <footer class="footer">HOK Studio · Character workspace</footer>
+          <footer class="footer">HOK Studio · Characters, images, video, audio and films with AI</footer>
     </div>
   </div>
 
@@ -1763,7 +1787,7 @@
                 class="modal-textarea"
                 rows="7"
                 id="vidPrompt"
-                placeholder="Example: 10s looping shot of a shark mascot dancing in a neon-lit street, smooth camera move."
+                placeholder="Example: a shark mascot dances through a neon-lit street at night, the camera slowly circles him, crowd cheering, upbeat music."
               ></textarea>
 
               <div class="modal-meta">
@@ -2088,20 +2112,18 @@
           <option value="kling">Kling 3 · Cheaper</option>
         </select>
 
-        <h3 style="margin-top:14px;">Scenes & length</h3>
-        <div style="display:flex;gap:8px;">
-          <select class="select-small" id="filmScenes" style="flex:1;">
-            <option value="2">2 scenes</option>
-            <option value="3" selected>3 scenes</option>
-            <option value="4">4 scenes</option>
-          </select>
-          <select class="select-small video-duration" id="filmDuration" style="flex:1;"></select>
-        </div>
+        <h3 style="margin-top:14px;">Film length</h3>
+        <select class="select-small" id="filmLength" style="width:100%;">
+          <option value="24">24 seconds · short story</option>
+          <option value="40">40 seconds · full story</option>
+          <option value="60" selected>60 seconds · 1-minute film</option>
+        </select>
+        <p class="hint" id="filmScenesHint"></p>
         <select class="select-small" id="filmAspect" style="width:100%;margin-top:8px;">
           <option value="16:9">16:9 Cinema</option>
           <option value="9:16">9:16 TikTok</option>
         </select>
-        <p class="hint">A film takes 2–5 minutes. You can close this window; it will appear under “My Files”.</p>
+        <p class="hint">A 1-minute film takes about 4–8 minutes. You can close this window; it will appear under “My Files”.</p>
       </div>
     </div>
   </div>
@@ -2402,25 +2424,38 @@ const quote = (kind, body, el) => {
   }, 200);
 };
 
-const spinner = text => `<div style="padding:20px;text-align:center;color:#9ca3af;"><div class="spinner" style="margin:0 auto 8px;"></div>${escapeHtml(text)}</div>`;
+const fmtTime = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const spinner = (text, pct = 3, elapsed = 0) => `
+  <div class="job-progress">
+    <div class="spinner"></div>
+    <div class="job-progress-label">${escapeHtml(text)}</div>
+    <div class="job-progress-track"><div class="job-progress-fill" style="width:${pct}%"></div></div>
+    <div class="job-progress-meta"><span>${pct}%</span><span>${fmtTime(elapsed)} elapsed</span></div>
+    <div class="job-progress-tip">You can close this window — the result is saved under “My Files”.</div>
+  </div>`;
 
 const renderJobResult = (preview, d) => {
   if (!preview) return;
+  const many = (d.results || []).length > 1;
   const items = (d.results || []).map((r, i) => {
     const url = fullUrl(r.url);
-    const label = d.results.length > 1 ? `<div style="font-size:.75rem;color:#9ca3af;margin:8px 0 4px;">Scene ${i + 1}</div>` : "";
-    if (r.type === "video") return `${label}<video controls playsinline style="width:100%;border-radius:12px;"><source src="${url}"></video><div style="margin-top:6px;">${downloadBtn(url)}</div>`;
-    if (r.type === "audio") return `${label}<audio controls style="width:100%;"><source src="${url}"></audio><div style="margin-top:6px;">${downloadBtn(url)}</div>`;
-    return `${label}<img src="${url}" style="width:100%;border-radius:12px;" /><div style="margin-top:6px;">${downloadBtn(url)}</div>`;
+    const label = many ? `<div class="stage-clip-label">Clip ${i + 1}</div>` : "";
+    let media;
+    if (r.type === "video")      media = `<video class="stage-media" controls playsinline preload="metadata" src="${url}"></video>`;
+    else if (r.type === "audio") media = `<audio controls style="width:100%;" src="${url}"></audio>`;
+    else                         media = `<img class="stage-media" src="${url}" />`;
+    return `<div class="stage-item">${label}${media}<div class="stage-actions">${downloadBtn(url)}<a class="btn-open" href="${url}" target="_blank" rel="noopener">⤢ Open full size</a></div></div>`;
   }).join("");
-  const text = d.text && d.kind !== "prompt" ? `<details style="margin-top:8px;font-size:.75rem;color:#9ca3af;"><summary>Prompt used</summary><div style="white-space:pre-wrap;margin-top:6px;">${escapeHtml(d.text)}</div></details>` : "";
-  preview.innerHTML = `<div style="width:100%;padding:8px;">${items}<div style="font-size:.75rem;color:#9ca3af;margin-top:8px;">Charged: <strong style="color:#38bdf8;">${eur(d.cost)}</strong></div>${text}</div>`;
+  const chips = [d.duration, d.aspect, d.model && d.model.toUpperCase()].filter(Boolean).map(c => `<span class="stage-chip">${escapeHtml(c)}</span>`).join("");
+  const text = d.text && d.kind !== "prompt" ? `<details class="stage-prompt"><summary>Prompt used</summary><div>${escapeHtml(d.text)}</div></details>` : "";
+  preview.innerHTML = `<div class="stage-result">${items}<div class="stage-meta">${chips}<span>Charged: <strong style="color:#38bdf8;">${eur(d.cost)}</strong></span></div>${text}</div>`;
 };
 
 // Starts a job on the server, waits for it, and returns the result (or null on failure).
 const runJob = async (kind, body, { btn, preview, waitText }) => {
   if (!currentUser) { openAuth("signin"); return null; }
   if (btn) btn.disabled = true;
+  const t0 = Date.now(), expectMs = (body.total || body.seconds > 8 ? 60 * (body.total || body.seconds) / 8 : 90) * 1000;
   if (preview) { preview.style.display = "flex"; preview.innerHTML = spinner(waitText || "Generating…"); }
   try {
     const res = await fetch(`${API_BASE}/api/jobs/${kind}`, { method: "POST", headers: await authHeaders(), body: JSON.stringify(body) });
@@ -2429,8 +2464,14 @@ const runJob = async (kind, body, { btn, preview, waitText }) => {
     if (!res.ok) throw new Error(d.error || "Server error");
     setCredits(d.credits_left);
     while (true) {
-      await new Promise(r => setTimeout(r, 4000));
+      await new Promise(r => setTimeout(r, 3000));
       const s = await fetch(`${API_BASE}/api/jobs/${d.job_id}`, { headers: await authHeaders() }).then(r => r.json());
+      if (preview && s.status === "running") {
+        const el = Date.now() - t0, p = s.progress;
+        const byTime = Math.min(92, Math.round(el / expectMs * 100));
+        const byStep = p?.total ? Math.round((p.step + 0.5) / p.total * 100) : 0;
+        preview.innerHTML = spinner(p?.label ? `${p.label}…` : (waitText || "Generating…"), Math.max(3, Math.min(95, Math.max(byTime, byStep))), el);
+      }
       if (s.status === "done") { renderJobResult(preview, s); toast("Ready ✅", "success"); loadUserGallery(); return s; }
       if (s.status === "failed") { setCredits(s.credits_left); throw new Error((s.error || "Generation failed") + (s.refunded ? " — credits refunded." : "")); }
       if (!s.status) throw new Error(s.error || "Job lost — if credits were charged they will be refunded.");
@@ -2443,31 +2484,52 @@ const runJob = async (kind, body, { btn, preview, waitText }) => {
 };
 
 // ============================================================
-// VIDEO DURATIONS (Veo: 4/6/8s · Kling: 5/10s)
+// VIDEO LENGTHS — 8s is one clip; 16s / 24s are 8-second clips that continue
+// from each other's last frame and are joined into one video on the server.
 // ============================================================
-const DURATIONS = { veo: [4, 6, 8], kling: [5, 10] };
+const LENGTHS = [8, 16, 24];
+const lengthLabel = s => s === 8 ? "8 seconds · 1 clip" : `${s} seconds · ${s / 8} clips joined`;
 const syncDurations = (modelSel, durSel, onChange) => {
-  const fill = () => {
-    const keep = durSel.value, list = DURATIONS[modelSel.value] || DURATIONS.veo;
-    durSel.innerHTML = list.map(s => `<option value="${s}">${s} seconds</option>`).join("");
-    durSel.value = list.includes(+keep) ? keep : String(list[list.length - 1]);
-    onChange?.();
-  };
-  modelSel.addEventListener("change", fill); durSel.addEventListener("change", () => onChange?.());
-  fill();
+  const keep = durSel.value;
+  durSel.innerHTML = LENGTHS.map(s => `<option value="${s}">${lengthLabel(s)}</option>`).join("");
+  durSel.value = LENGTHS.includes(+keep) ? keep : "8";
+  modelSel.addEventListener("change", () => onChange?.()); durSel.addEventListener("change", () => onChange?.());
+  onChange?.();
 };
+const filmScenes = (model, total) => model === "kling" ? Math.ceil(total / 10) : Math.ceil(total / 8);
+const setStageInfo = (modalId, text) => { const el = document.querySelector(`#${modalId} [data-stage-info]`); if (el) el.textContent = text; };
 
 // ============================================================
 // UPGRADE / PAYMENTS (1 credit = €0.01)
 // ============================================================
 const PLANS = [
-  { id: "essential_monthly", name: "Essential", price: 14 },
-  { id: "advanced_monthly",  name: "Advanced",  price: 29 },
-  { id: "infinite_monthly",  name: "Infinite",  price: 56 },
-  { id: "wonder_monthly",    name: "Wonder",    price: 240 }
+  { id: "essential_monthly", name: "Essential", price: 14,  tag: "For trying HOK Studio",            best: "A few videos and images every month" },
+  { id: "advanced_monthly",  name: "Advanced",  price: 29,  tag: "For regular creators",             best: "Weekly TikTok / Reels posts", popular: true },
+  { id: "infinite_monthly",  name: "Infinite",  price: 56,  tag: "For daily content",                best: "Daily posts, ads and 1-minute films" },
+  { id: "wonder_monthly",    name: "Wonder",    price: 240, tag: "For agencies & businesses",        best: "Ads and films for many clients" }
 ];
 const TOPUPS = [{ id: "topup_5", price: 5 }, { id: "topup_10", price: 10 }, { id: "topup_25", price: 25 }, { id: "topup_50", price: 50 }];
 const planColors = ["#94a3b8", "#60a5fa", "#a78bfa", "#f87171"];
+
+// Same formula as the server: credits = ceil(cost_usd × margin × 100). Loaded from /api/pricing when available.
+let PRICING = { margin: 4, cost_usd: { veo_per_sec: 0.15, kling_per_sec: 0.14, img_fast: 0.01, img_pro: 0.08, voice_per_1k: 0.30, music_per_min: 0.80, llm: 0.01, stitch_per_clip: 0.01 } };
+const loadPricing = async () => { try { const d = await fetch(`${API_BASE}/api/pricing`).then(r => r.json()); if (d?.cost_usd) PRICING = { ...PRICING, ...d, cost_usd: { ...PRICING.cost_usd, ...d.cost_usd } }; } catch {} };
+const cr = usd => Math.max(1, Math.ceil(usd * PRICING.margin * 100));
+const PRICES = () => {
+  const c = PRICING.cost_usd;
+  return {
+    veo8:   cr(8 * c.veo_per_sec),
+    veo16:  cr(16 * c.veo_per_sec + 2 * c.stitch_per_clip),
+    veo24:  cr(24 * c.veo_per_sec + 3 * c.stitch_per_clip),
+    kling8: cr(8 * c.kling_per_sec),
+    kling24: cr(24 * c.kling_per_sec + 3 * c.stitch_per_clip),
+    film60: cr(c.llm + 60 * c.veo_per_sec + 8 * c.stitch_per_clip),
+    film60k: cr(c.llm + 60 * c.kling_per_sec + 6 * c.stitch_per_clip),
+    imgPro: cr(c.img_pro), imgFast: cr(c.img_fast),
+    music:  cr(c.music_per_min), voice: cr(c.voice_per_1k), prompt: cr(c.llm)
+  };
+};
+const fmtN = n => n.toLocaleString("en-US");
 
 const startCheckout = async plan => {
   if (!currentUser) { openAuth("signin"); return; }
@@ -2479,26 +2541,61 @@ const startCheckout = async plan => {
 };
 window.startCheckout = startCheckout;
 
-const renderPlans = () => {
-  const c = $("upgradePlans"); if (!c) return;
-  c.innerHTML = PLANS.map((p, i) => `
-    <div class="plan-box">
+const planCard = (p, i) => {
+  const P = PRICES(), credits = p.price * 100;
+  const row = (count, text, need) => count >= 1
+    ? `<div class="row"><span class="ok">✓</span><span>≈ <strong style="color:#e5e7eb;">${fmtN(count)}</strong> ${text}</span></div>`
+    : `<div class="row no"><span class="x">✕</span><span>${text.replace(/^./, c => c.toUpperCase())} — needs ${fmtN(need)} credits (add a top-up)</span></div>`;
+  return `
+    <div class="plan-box${p.popular ? " popular" : ""}">
+      ${p.popular ? `<span class="plan-badge">Most popular</span>` : ""}
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:${planColors[i]};margin-bottom:12px;">${p.name}</div>
-      <div class="plan-price">€${p.price}<span style="font-size:14px;font-weight:400;color:#6b7280;">/mo</span></div>
+      <div class="plan-price">€${p.price}<span style="font-size:14px;font-weight:400;color:#6b7280;">/month</span></div>
+      <div class="plan-tag">${p.tag}</div>
+      <div class="plan-credits"><strong>${fmtN(credits)}</strong> credits every month</div>
       <div class="plan-list">
-        <div style="color:#9ca3af;">✓ ${(p.price * 100).toLocaleString()} credits every month</div>
-        <div style="color:#9ca3af;">✓ Veo 3.1, Kling 3, images, music</div>
-        <div style="color:#9ca3af;">✓ Ads + short films</div>
+        <div class="plan-sub">What you can make — pick any mix</div>
+        ${row(Math.floor(credits / P.veo8), "Veo 3.1 videos of 8 s", P.veo8)}
+        ${row(Math.floor(credits / P.veo24), "videos of 24 s (Veo 3.1)", P.veo24)}
+        ${row(Math.floor(credits / P.film60k), "short films of 1 minute (Kling 3)", P.film60k)}
+        ${row(Math.floor(credits / P.imgPro), "Pro images or characters", P.imgPro)}
+        ${row(Math.floor(credits / P.music), "minutes of AI music", P.music)}
+        <div class="plan-sub">Included</div>
+        <div class="row"><span class="ok">✓</span><span>Video 8 / 16 / 24 s · Short film up to 60 s</span></div>
+        <div class="row"><span class="ok">✓</span><span>Veo 3.1 + Kling 3, images, voice, music</span></div>
+        <div class="row"><span class="ok">✓</span><span>Ads, Prompt Pro, your own characters</span></div>
+        <div class="row"><span class="ok">✓</span><span>Failed generations are refunded automatically</span></div>
+        <div class="row" style="color:#64748b;font-size:12px;margin-top:6px;">Best for: ${p.best}</div>
       </div>
       <button class="plan-btn" onclick="startCheckout('${p.id}')">Get ${p.name}</button>
-    </div>`).join("") + `
-    <div class="plan-box" style="grid-column:1/-1;">
+    </div>`;
+};
+
+const priceTable = () => {
+  const P = PRICES();
+  const rows = [
+    ["🎬 Veo 3.1 video · 8 s", P.veo8], ["🎬 Veo 3.1 video · 16 s", P.veo16], ["🎬 Veo 3.1 video · 24 s", P.veo24],
+    ["⚡ Kling 3 video · 8 s", P.kling8], ["⚡ Kling 3 video · 24 s", P.kling24],
+    ["🎞️ Short film · 60 s (Veo 3.1)", P.film60], ["🎞️ Short film · 60 s (Kling 3)", P.film60k],
+    ["🖼️ Pro image / character", P.imgPro], ["🖼️ Fast image", P.imgFast],
+    ["🎵 Music · 1 minute", P.music], ["🎙️ Voice · 1,000 characters", P.voice], ["✨ Prompt Pro", P.prompt]
+  ];
+  return `<div class="price-table">${rows.map(([t, c]) => `<div class="price-row"><span>${t}</span><strong>${fmtN(c)} cr · €${(c / 100).toFixed(2)}</strong></div>`).join("")}</div>`;
+};
+
+const plansHtml = () => PLANS.map(planCard).join("") + `
+    <div class="plan-box" style="grid-column:1/-1;cursor:default;">
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#22c55e;margin-bottom:10px;">Pay as you go — no subscription</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        ${TOPUPS.map(t => `<button class="plan-btn" style="flex:1;min-width:120px;" onclick="startCheckout('${t.id}')">€${t.price} → ${(t.price * 100).toLocaleString()} credits</button>`).join("")}
+        ${TOPUPS.map(t => `<button class="plan-btn" style="flex:1;min-width:120px;" onclick="startCheckout('${t.id}')">€${t.price} → ${fmtN(t.price * 100)} credits</button>`).join("")}
       </div>
-      <div style="color:#6b7280;font-size:.75rem;margin-top:8px;">Example: an 8-second Veo 3.1 video ≈ €4.80, a Kling 3 5-second video ≈ €2.80, a Pro image ≈ €0.32.</div>
+      <div class="plan-sub" style="margin-top:16px;">Price list — 1 credit = €0.01</div>
+      ${priceTable()}
     </div>`;
+
+const renderPlans = () => {
+  const c = $("upgradePlans"); if (c) c.innerHTML = plansHtml();
+  const h = $("homePlans");    if (h) h.innerHTML = plansHtml();
 };
 const openUpgrade = () => { openModal($("modalUpgrade")); renderPlans(); };
 
@@ -2614,6 +2711,53 @@ document.addEventListener("DOMContentLoaded", async () => {
   await onSession(session);
   sb.auth.onAuthStateChange((_e, s) => { if ((s?.user?.id || null) !== (currentUser?.id || null)) onSession(s); else window.authToken = s?.access_token || null; });
   checkPaymentReturn();
+  renderPlans(); loadPricing().then(renderPlans);
+
+  // ============================================================
+  // STUDIO LAYOUT — big preview stage on the left, controls on the right,
+  // credits + generate button pinned at the bottom of the controls.
+  // ============================================================
+  [
+    ["modalCharacter", "previewBoxCharacter", "🎭", "Your character will appear here"],
+    ["modalImage",     "previewBoxImage",     "🖼️", "Your image will appear here"],
+    ["modalVideo",     "previewBoxVideo",     "🎬", "Your video will appear here"],
+    ["modalAudio",     "previewBoxAudio",     "🎧", "Your audio will appear here"],
+    ["modalAd",        "previewBoxAd",        "📣", "Your ad will appear here"],
+    ["modalFilm",      "previewBoxFilm",      "🎞️", "Your film will appear here"]
+  ].forEach(([modalId, previewId, icon, text]) => {
+    const modal = $(modalId), preview = $(previewId), cols = modal?.querySelector(".modal-columns");
+    if (!cols || !preview) return;
+    modal.querySelector(".modal-box")?.classList.add("studio");
+
+    const stage = document.createElement("div");
+    stage.className = "studio-stage";
+    stage.innerHTML = `<div class="stage-bar"><span class="stage-dot"></span><span>Preview</span><span class="stage-info" data-stage-info></span></div>`;
+    preview.removeAttribute("style");
+    preview.className = "stage-screen";
+    preview.innerHTML = `<div class="stage-empty"><div class="stage-empty-icon">${icon}</div><div>${text}</div><small>Everything you generate is also saved under “My Files”.</small></div>`;
+    stage.appendChild(preview);
+
+    const controls = document.createElement("div");
+    controls.className = "studio-controls";
+    const body = document.createElement("div");
+    body.className = "studio-body";
+    cols.parentNode.insertBefore(body, cols);
+    body.append(stage, controls);
+    controls.appendChild(cols);
+    cols.classList.add("stacked");
+
+    const btn = cols.querySelector(".btn-main.full");
+    const creditsP = [...cols.querySelectorAll("p.modal-text")].find(p => /Available/.test(p.textContent));
+    if (btn) {
+      const footer = document.createElement("div");
+      footer.className = "studio-footer";
+      const head = creditsP?.previousElementSibling;
+      if (head?.tagName === "H3" && /credits/i.test(head.textContent)) head.remove();
+      if (creditsP) footer.appendChild(creditsP);
+      footer.appendChild(btn);
+      controls.appendChild(footer);
+    }
+  });
 
   // ============================================================
   // MODAL ROUTING
@@ -2741,7 +2885,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     file?.setAttribute("accept", "image/*");
     const types = $("vidUploadTypes"); if (types) types.textContent = "PNG / JPG · becomes the first frame";
     const hint = $("vidUploadHint"); if (hint) hint.textContent = "• Optional. A photo or a character makes the video start from that image.";
-    const refresh = () => quote("video", { model: model.value, seconds: dur.value }, costEl);
+    const refresh = () => { quote("video", { model: model.value, seconds: dur.value }, costEl); setStageInfo("modalVideo", `${aspect.value} · ${dur.value}s · ${model.value === "kling" ? "Kling 3" : "Veo 3.1"}`); };
+    aspect.addEventListener("change", refresh);
     syncDurations(model, dur, refresh);
     MODALS.video.addEventListener("hok:open", refresh);
     cameraTo($("btnOpenCamera"), $("cameraBox"), $("cameraVideo"), $("cameraCanvas"), $("btnTakePhoto"), file);
@@ -2749,7 +2894,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const prompt = $("vidPrompt").value.trim();
       if (!prompt) { toast("Write a prompt first.", "error"); return; }
       await runJob("video", { prompt, model: model.value, seconds: dur.value, aspect: aspect.value, reference_image: await fileToDataUrl(file?.files?.[0]), character: await resolveCharacter(charSel.value) },
-        { btn, preview, waitText: "Generating video (1–3 minutes)…" });
+        { btn, preview, waitText: +dur.value > 8 ? `Generating a ${dur.value}-second video (${dur.value / 8 * 2}–${dur.value / 8 * 3} minutes)…` : "Generating video (1–3 minutes)…" });
     });
   })();
 
@@ -2812,7 +2957,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const btn = $("btnCreateAd"), costEl = $("adCost"), preview = $("previewBoxAd"), file = $("adFile");
     const model = $("adModel"), dur = $("adDuration");
     if (!btn) return;
-    const refresh = () => quote("ad", { model: model.value, seconds: dur.value }, costEl);
+    const refresh = () => { quote("ad", { model: model.value, seconds: dur.value }, costEl); setStageInfo("modalAd", `${$("adAspect").value} · ${dur.value}s · ${model.value === "kling" ? "Kling 3" : "Veo 3.1"}`); };
+    $("adAspect").addEventListener("change", refresh);
     syncDurations(model, dur, refresh);
     MODALS.ad.addEventListener("hok:open", refresh);
     btn.addEventListener("click", async () => {
@@ -2827,18 +2973,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   // ---- SHORT FILM ----
   (() => {
     const btn = $("btnCreateFilm"), costEl = $("filmCost"), preview = $("previewBoxFilm");
-    const model = $("filmModel"), dur = $("filmDuration"), scenes = $("filmScenes");
+    const model = $("filmModel"), len = $("filmLength"), aspect = $("filmAspect");
     if (!btn) return;
-    const refresh = () => quote("film", { model: model.value, seconds: dur.value, scenes: scenes.value }, costEl);
-    syncDurations(model, dur, refresh);
-    scenes.addEventListener("change", refresh);
+    const refresh = () => {
+      const n = filmScenes(model.value, +len.value);
+      quote("film", { model: model.value, total: len.value }, costEl);
+      $("filmScenesHint").textContent = `${n} scenes of ~${Math.round(len.value / n)}s each, joined into one ${len.value}-second film.`;
+      setStageInfo("modalFilm", `${aspect.value} · ${len.value}s · ${n} scenes`);
+    };
+    [model, len, aspect].forEach(el => el.addEventListener("change", refresh));
     MODALS.film.addEventListener("hok:open", refresh);
     btn.addEventListener("click", async () => {
       const story = $("filmStory").value.trim();
       if (!story) { toast("Write the story first.", "error"); return; }
       if (!$("filmCharacter").value && !confirm("No character selected — scenes may show different people. Continue?")) return;
-      await runJob("film", { story, model: model.value, seconds: dur.value, scenes: scenes.value, aspect: $("filmAspect").value, character: await resolveCharacter($("filmCharacter").value) },
-        { btn, preview, waitText: "Directing your film: writing scenes and filming them (2–5 minutes)…" });
+      await runJob("film", { story, model: model.value, total: len.value, aspect: aspect.value, character: await resolveCharacter($("filmCharacter").value) },
+        { btn, preview, waitText: "Directing your film: writing scenes and filming them…" });
     });
   })();
 
@@ -2882,7 +3032,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // SEARCH + SHOW ALL CHARACTERS
   // ============================================================
   (() => {
-    const cards = [...document.querySelectorAll(".char-card")], search = document.querySelector(".tb-search-input"), showBtn = $("btnShowAllChars"), LIMIT = 6;
+    const cards = [...document.querySelectorAll(".char-card")], search = document.querySelector(".tb-search-input"), showBtn = $("btnShowAllChars"), LIMIT = 15;
     let showAll = false;
     const apply = () => {
       const q = (search?.value || "").trim().toLowerCase(); let shown = 0;
@@ -2904,6 +3054,93 @@ document.addEventListener("DOMContentLoaded", async () => {
   .job-preview { margin-top:12px; min-height:60px; border:1px dashed #1e293b; border-radius:14px; background:#020617; display:none; align-items:center; justify-content:center; overflow:hidden; }
   .modal-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important; }
   .home-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important; }
+
+  /* ===== STUDIO MODALS: big preview stage ===== */
+  .modal-box.modal-lg.studio {
+    width: min(1320px, 96vw); max-width: 96vw; height: min(900px, 92vh); max-height: 92vh;
+    display: flex; flex-direction: column; overflow: hidden; text-align: left; padding: 20px 22px;
+  }
+  .modal-box.studio .modal-header { flex-shrink: 0; margin-bottom: 14px; }
+  .modal-box.studio .modal-header h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.01em; }
+  .studio-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr); gap: 20px; }
+  .studio-stage {
+    display: flex; flex-direction: column; min-height: 0; border-radius: 16px; overflow: hidden;
+    background: #01030a; border: 1px solid rgba(56,189,248,.22); box-shadow: inset 0 0 80px rgba(56,189,248,.05);
+  }
+  .stage-bar {
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px; font-size: .76rem; color: #9ca3af;
+    border-bottom: 1px solid rgba(148,163,184,.1); background: rgba(15,23,42,.6);
+  }
+  .stage-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+  .stage-info { margin-left: auto; color: #64748b; font-variant-numeric: tabular-nums; }
+  .stage-screen {
+    flex: 1; min-height: 0; display: flex !important; align-items: center; justify-content: center; overflow: auto; padding: 16px;
+    background:
+      radial-gradient(circle at 50% 40%, rgba(56,189,248,.07), transparent 60%),
+      repeating-linear-gradient(0deg, transparent 0 39px, rgba(148,163,184,.04) 39px 40px),
+      repeating-linear-gradient(90deg, transparent 0 39px, rgba(148,163,184,.04) 39px 40px);
+  }
+  .stage-empty { text-align: center; color: #64748b; font-size: .9rem; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .stage-empty-icon { font-size: 3rem; opacity: .85; margin-bottom: 4px; }
+  .stage-empty small { color: #475569; font-size: .74rem; }
+  .stage-result { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .stage-item { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .stage-media { max-width: 100%; max-height: calc(92vh - 260px); object-fit: contain; border-radius: 12px; background: #000; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+  .stage-clip-label { align-self: flex-start; font-size: .74rem; color: #94a3b8; }
+  .stage-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .btn-open { display: inline-block; padding: 6px 14px; border-radius: 999px; border: 1px solid #1e293b; background: #0f172a; color: #e5e7eb; font-size: .8rem; }
+  .btn-open:hover { border-color: #38bdf8; }
+  .stage-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; font-size: .76rem; color: #9ca3af; }
+  .stage-chip { padding: 3px 10px; border-radius: 999px; background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.25); color: #7dd3fc; }
+  .stage-prompt { width: 100%; font-size: .76rem; color: #9ca3af; }
+  .stage-prompt div { white-space: pre-wrap; margin-top: 6px; max-height: 160px; overflow: auto; }
+  .studio-controls { min-height: 0; display: flex; flex-direction: column; }
+  .studio-controls .modal-columns.stacked { flex: 1; min-height: 0; overflow-y: auto; grid-template-columns: 1fr; gap: 16px; margin-top: 0; padding-right: 6px; }
+  .studio-controls .modal-col { background: rgba(2,6,23,.55); border: 1px solid rgba(148,163,184,.1); border-radius: 14px; padding: 14px; }
+  .studio-controls .loading { display: none !important; }
+  .studio-footer { flex-shrink: 0; padding-top: 12px; margin-top: 10px; border-top: 1px solid rgba(148,163,184,.12); }
+  .studio-footer .modal-text { margin-bottom: 8px; }
+  .studio-footer .btn-main.full { padding: 13px; font-size: .95rem; }
+
+  /* progress */
+  .job-progress { width: min(440px, 90%); text-align: center; color: #cbd5e1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .job-progress-label { font-size: .92rem; font-weight: 500; }
+  .job-progress-track { width: 100%; height: 8px; border-radius: 999px; background: #0f172a; overflow: hidden; border: 1px solid #1e293b; }
+  .job-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #6366f1, #a855f7); transition: width .8s ease; }
+  .job-progress-meta { width: 100%; display: flex; justify-content: space-between; font-size: .74rem; color: #64748b; font-variant-numeric: tabular-nums; }
+  .job-progress-tip { font-size: .72rem; color: #475569; }
+
+  @media (max-width: 980px) {
+    .modal-box.modal-lg.studio { height: auto; overflow-y: auto; }
+    .studio-body { grid-template-columns: 1fr; flex: none; }
+    .studio-stage { min-height: 52vh; }
+    .studio-controls { display: block; }
+    .studio-controls .modal-columns.stacked { overflow: visible; padding-right: 0; }
+    .studio-footer { position: sticky; bottom: -20px; padding-bottom: 14px; background: #0f172a; z-index: 2; }
+  }
+
+  /* ===== HOME: characters 5 per row ===== */
+  @media (min-width: 1280px) { .char-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .char-img { height: 240px; } }
+  @media (min-width: 1101px) and (max-width: 1279px) { .char-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  /* ===== PLANS ===== */
+  .upgrade-panel { max-height: 92vh; overflow-y: auto; width: 1120px; }
+  .plan-box { gap: 4px; }
+  .plan-box.popular { box-shadow: 0 0 0 1px #60a5fa, 0 20px 50px rgba(37,99,235,.25); }
+  .plan-badge { position: absolute; top: 14px; right: 14px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg,#38bdf8,#6366f1); color: #fff; }
+  .plan-tag { font-size: 12.5px; color: #cbd5e1; margin: -8px 0 12px; }
+  .plan-credits { font-size: 13px; color: #e5e7eb; padding: 8px 10px; border-radius: 10px; background: rgba(56,189,248,.08); border: 1px solid rgba(56,189,248,.2); margin-bottom: 12px; }
+  .plan-credits strong { color: #7dd3fc; font-size: 15px; }
+  .plan-list .row { display: flex; gap: 8px; align-items: baseline; line-height: 1.55; margin-bottom: 5px; }
+  .plan-list .row.no { color: #4b5563; }
+  .plan-list .ok { color: #22c55e; } .plan-list .x { color: #4b5563; }
+  .plan-sub { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #64748b; margin: 10px 0 6px; }
+  .price-table { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-top: 10px; }
+  .price-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 10px; background: #020617; border: 1px solid #111827; font-size: 12.5px; color: #cbd5e1; }
+  .price-row strong { color: #7dd3fc; white-space: nowrap; }
+  .home-plans { margin-bottom: 30px; }
+  .home-plans .upgrade-grid { margin-top: 4px; }
+  .home-note { font-size: .78rem; color: #64748b; margin-top: 10px; }
 </style>
 </body>
 
