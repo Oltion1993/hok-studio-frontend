@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HOK Studio – Legal</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="images/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="images/icon-512.png" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+  <meta name="theme-color" content="#05060a" />
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #05060a; color: #cbd5e1; font: 15px/1.7 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; background: rgba(5,6,10,.92); backdrop-filter: blur(10px); border-bottom: 1px solid #0f172a; z-index: 2; }
+  .bar { max-width: 900px; margin: 0 auto; padding: 14px 20px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .logo { font-weight: 800; color: #f9fafb; text-decoration: none; letter-spacing: .02em; }
+  nav a { color: #94a3b8; text-decoration: none; font-size: .85rem; margin-right: 14px; }
+  nav a:hover { color: #38bdf8; }
+  main { max-width: 900px; margin: 0 auto; padding: 20px 20px 80px; }
+  section { padding: 26px 0; border-bottom: 1px solid #0f172a; scroll-margin-top: 70px; }
+  h1 { color: #f9fafb; font-size: 1.8rem; margin: 18px 0 4px; }
+  h2 { color: #f9fafb; font-size: 1.3rem; margin: 0 0 10px; }
+  h3 { color: #e2e8f0; font-size: 1rem; margin: 18px 0 6px; }
+  a { color: #38bdf8; }
+  ul { padding-left: 20px; }
+  .fill { background: rgba(250,204,21,.12); color: #fde68a; border: 1px dashed rgba(250,204,21,.5); border-radius: 6px; padding: 0 6px; }
+  .note { background: rgba(56,189,248,.06); border: 1px solid rgba(56,189,248,.2); border-radius: 12px; padding: 12px 14px; font-size: .88rem; }
+  .ban li { margin-bottom: 4px; }
+  small { color: #64748b; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="logo" href="index.html">HOK Studio</a>
+    <nav>
+      <a href="#impressum">Impressum</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#content">Content Rules</a><a href="#withdrawal">Withdrawal</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>Legal information</h1>
+  <p><small>Last updated: <span class="fill">[DATE]</span></small></p>
+  <p class="note"><strong>Draft — complete before launch.</strong> Fields in yellow must be filled with your real business data. Have these texts checked (e.g. with a German legal-text service or a lawyer) and publish a German version for customers in Germany.</p>
+
+  <!-- ================= IMPRESSUM ================= -->
+  <section id="impressum">
+    <h2>Impressum (Legal notice, § 5 DDG)</h2>
+    <p>
+      <span class="fill">[Full name / company name]</span><br />
+      <span class="fill">[Street and number]</span><br />
+      <span class="fill">[Postcode, City]</span>, Germany<br />
+      Email: <span class="fill">[contact email]</span><br />
+      Phone: <span class="fill">[phone number]</span><br />
+      VAT ID (USt-IdNr.): <span class="fill">[if available]</span>
+    </p>
+    <p>Responsible for content: <span class="fill">[Name, address as above]</span></p>
+    <p>EU online dispute resolution: <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener">ec.europa.eu/consumers/odr</a>. We are not obliged and not willing to take part in dispute resolution proceedings before a consumer arbitration board.</p>
+  </section>
+
+  <!-- ================= PRIVACY ================= -->
+  <section id="privacy">
+    <h2>Privacy Policy (GDPR)</h2>
+    <h3>Controller</h3>
+    <p>See the Impressum above. Contact for privacy questions: <span class="fill">[privacy email]</span>.</p>
+    <h3>What we process and why</h3>
+    <ul>
+      <li><strong>Account</strong> (email, name, login via Google or Microsoft if you choose it) — to provide your account (Art. 6(1)(b) GDPR).</li>
+      <li><strong>Prompts, uploaded photos and generated results</strong> — to create the content you request and show it in “My Files” (Art. 6(1)(b)).</li>
+      <li><strong>Payments</strong> — handled by Stripe; we do not see your full card details (Art. 6(1)(b), 6(1)(c) for tax records).</li>
+      <li><strong>Safety checks</strong> — prompts are checked automatically against our Content Rules to prevent illegal content (Art. 6(1)(f), legitimate interest).</li>
+    </ul>
+    <h3>Service providers (processors)</h3>
+    <ul>
+      <li>Supabase (database, login) — <span class="fill">[region, e.g. EU (Ireland)]</span></li>
+      <li>Railway (application server) — <span class="fill">[region]</span></li>
+      <li>fal.ai (video, image and music generation; runs models such as Google Veo and Kling) — USA</li>
+      <li>ElevenLabs (voice generation) — USA</li>
+      <li>Anthropic (prompt writing and safety checks) — USA</li>
+      <li>Stripe (payments) — EU / USA</li>
+      <li>Google / Microsoft — only if you choose to sign in with them</li>
+    </ul>
+    <p>Transfers to the USA are based on the EU–US Data Privacy Framework and/or EU Standard Contractual Clauses <span class="fill">[verify for each provider]</span>.</p>
+    <h3>Storage period</h3>
+    <p>Account data is kept while your account exists. Generated files are kept <span class="fill">[e.g. 90 days / until you delete them]</span>. Payment records are kept for 10 years (German tax law).</p>
+    <h3>Your rights</h3>
+    <p>Access, correction, deletion, restriction, data portability, objection and withdrawal of consent (Art. 15–21 GDPR), and the right to complain to a supervisory authority. Write to <span class="fill">[privacy email]</span>.</p>
+    <h3>Cookies</h3>
+    <p>We only use technically necessary storage (login session, remembered email if you tick the box). No advertising or tracking cookies.</p>
+  </section>
+
+  <!-- ================= TERMS ================= -->
+  <section id="terms">
+    <h2>Terms of Use</h2>
+    <h3>1. Service</h3>
+    <p>HOK Studio lets you create characters, images, videos, audio and short films with artificial intelligence. Results are produced automatically and may contain errors or not match your expectations exactly.</p>
+    <h3>2. Account</h3>
+    <p>You must be at least 18 years old. Keep your login safe. One account per person.</p>
+    <h3>3. Credits and payments</h3>
+    <ul>
+      <li>1 credit = €0.01. The price of each generation is shown before you start it.</li>
+      <li>Credits are charged when a generation starts. If a generation fails, the credits are refunded automatically.</li>
+      <li>Subscriptions renew monthly and can be cancelled at any time for the end of the current period. <span class="fill">[Decide: do unused credits expire? e.g. after 12 months]</span></li>
+      <li>Credits cannot be paid out in cash.</li>
+    </ul>
+    <h3>4. Your content</h3>
+    <p>You are responsible for your prompts and uploads. You may use the results for personal and commercial purposes, as far as the law and the terms of the AI model providers allow. AI results may not be protected by copyright.</p>
+    <h3>5. AI transparency</h3>
+    <p>All results are AI-generated. When you publish content that looks real (people, events, voices), you must clearly label it as AI-generated (EU AI Act, Art. 50). Some models add invisible watermarks (e.g. Google SynthID).</p>
+    <h3>6. Rules and enforcement</h3>
+    <p>You must follow the <a href="#content">Content Rules</a>. We may block requests, remove content and suspend accounts that break them, and report illegal content to the authorities.</p>
+    <h3>7. Liability</h3>
+    <p>We are liable without limitation for intent and gross negligence and for injury to life, body or health. For slight negligence we are only liable for breach of essential contractual obligations, limited to the typical, foreseeable damage. <span class="fill">[have checked]</span></p>
+    <h3>8. Law</h3>
+    <p>German law applies, excluding the UN Convention on Contracts for the International Sale of Goods. Mandatory consumer protection rules of your country of residence remain unaffected.</p>
+  </section>
+
+  <!-- ================= CONTENT RULES ================= -->
+  <section id="content">
+    <h2>Content Rules</h2>
+    <p>To keep HOK Studio legal and safe under EU law (Digital Services Act, GDPR, AI Act) every request is checked automatically <strong>before</strong> any credits are charged. The AI models also run their own safety filters.</p>
+    <h3>Not allowed</h3>
+    <ul class="ban">
+      <li><strong>Sexual or nude content</strong> of any kind.</li>
+      <li><strong>Anything involving minors</strong> in a sexual, abusive, violent or exploitative way. Such attempts are logged and may be reported.</li>
+      <li><strong>Deepfakes of real people</strong>: showing a real, identifiable person (celebrities, politicians, private persons) doing or saying things — unless it is you, or you have the person’s written consent.</li>
+      <li><strong>Uploading photos of other people</strong> without their consent.</li>
+      <li><strong>Hate, extremism and terrorism</strong>: e.g. Nazi symbols, glorifying terror, attacks on groups because of origin, religion, gender, sexuality or disability.</li>
+      <li><strong>Graphic violence, gore, self-harm</strong>, and instructions for weapons, drugs or crimes.</li>
+      <li><strong>Harassment, threats, defamation</strong> or content that violates someone’s privacy.</li>
+      <li><strong>Misleading content</strong> presented as real news, fake documents, or scams.</li>
+      <li><strong>Copyright and trademark infringement</strong>: copying protected characters, logos or music you have no rights to.</li>
+    </ul>
+    <h3>Allowed</h3>
+    <p>Your own fictional characters and mascots, products and ads, landscapes, animals, cartoons, music, and normal people in normal situations.</p>
+    <h3>Report content</h3>
+    <p>To report illegal content or a rights violation (DSA, Art. 16), write to <span class="fill">[report email]</span> with the link or file and the reason. We react without delay.</p>
+  </section>
+
+  <!-- ================= WITHDRAWAL ================= -->
+  <section id="withdrawal">
+    <h2>Right of withdrawal (consumers)</h2>
+    <p>You have the right to withdraw from this contract within 14 days without giving any reason. The period is 14 days from the day the contract is concluded. To exercise it, inform us (<span class="fill">[name, address, email]</span>) by a clear statement (e.g. an email).</p>
+    <h3>Early end of the right of withdrawal</h3>
+    <p>For digital content and credits, your right of withdrawal ends early when we have started to provide them, after you have <strong>expressly agreed</strong> that we start before the end of the withdrawal period and <strong>confirmed you know</strong> that you lose your right of withdrawal (§ 356(5) BGB). You give this agreement at checkout. If you have not used any credits yet, write to us and we will refund you.</p>
+    <h3>Consequences</h3>
+    <p>If you withdraw, we refund all payments within 14 days, using the same payment method.</p>
+    <h3>Model withdrawal form</h3>
+    <p><small>To <span class="fill">[name, address, email]</span>: I hereby withdraw from my contract for the following service: ___ / Ordered on: ___ / Name: ___ / Address: ___ / Date: ___</small></p>
+  </section>
+</main>
+</body>
+</html>

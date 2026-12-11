@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <title>HOK Studio – Characters</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="images/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="images/icon-512.png" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+  <meta name="theme-color" content="#05060a" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,6 +79,11 @@
     }
 
 
+    .sb-brand { display: flex; align-items: center; gap: 10px; margin: 0 14px 18px; text-decoration: none; }
+    .sb-brand img { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 0 12px rgba(168,85,247,.55)); transition: transform .2s; }
+    .sb-brand:hover img { transform: scale(1.06) rotate(-3deg); }
+    .sb-brand span { font-weight: 800; font-size: 1.05rem; letter-spacing: .04em; color: #f9fafb; line-height: 1; }
+    .sb-brand b { font-weight: 500; color: #c084fc; margin-left: 4px; }
     .sb-logo {
       width: 40px;
       height: 40px;
@@ -790,6 +800,8 @@
       .sb-item span {
         display: none;
       }
+      .sb-brand { margin: 0 auto 16px; justify-content: center; }
+      .sb-brand span { display: none; }
 
 
       .sb-icon {
@@ -1054,7 +1066,7 @@
 .toast.hide { opacity:0; transform:translateY(8px); }
 
 /* DOWNLOAD BUTTON */
-.btn-download { display:inline-block; padding:6px 14px; border-radius:999px; background:linear-gradient(135deg,#22c55e,#16a34a); color:#fff; font-size:.8rem; font-weight:600; }
+.btn-download { display:inline-block; border:none; cursor:pointer; padding:6px 14px; border-radius:999px; background:linear-gradient(135deg,#22c55e,#16a34a); color:#fff; font-size:.8rem; font-weight:600; }
 .btn-download:hover { filter:brightness(1.1); }
 
 /* PLAN BUTTON */
@@ -1078,7 +1090,7 @@
   <div class="app">
     <!-- SIDEBAR -->
     <aside class="sidebar">
-      <div class="sb-logo">HOK</div>
+      <a class="sb-brand" href="#" title="HOK Studio"><img src="images/hok-emblem.webp" alt="HOK Studio" /><span>HOK<b>Studio</b></span></a>
 
       <nav class="sb-nav">
         <a class="sb-item active" href="#">
@@ -1433,7 +1445,10 @@
           </section>
 
           <!-- FOOTER -->
-          <footer class="footer">HOK Studio · Characters, images, video, audio and films with AI</footer>
+          <footer class="footer">
+            <span>HOK Studio · Characters, images, video, audio and films with AI · All results are AI-generated</span>
+            <nav class="footer-links"><a href="legal.html#impressum">Impressum</a><a href="legal.html#privacy">Privacy</a><a href="legal.html#terms">Terms</a><a href="legal.html#content">Content Rules</a><a href="legal.html#withdrawal">Withdrawal</a></nav>
+          </footer>
     </div>
   </div>
 
@@ -2172,43 +2187,117 @@
 
 <!-- SETTINGS MODAL -->
 <div id="modalSettings" class="modal-backdrop" style="display:none;">
-  <div class="modal-box" style="width:480px;max-width:calc(100% - 32px);padding:0;overflow:hidden;">
+  <div class="modal-box set-box">
+    <aside class="set-nav">
+      <div class="set-nav-head"><img src="images/hok-emblem.webp" alt="" /><div><strong>Settings</strong><small>HOK Studio</small></div></div>
+      <button class="set-tab active" data-set-tab="account"><i data-lucide="user-round"></i><span>Account</span></button>
+      <button class="set-tab" data-set-tab="billing"><i data-lucide="wallet"></i><span>Credits &amp; billing</span></button>
+      <button class="set-tab" data-set-tab="api"><i data-lucide="plug-zap"></i><span>API &amp; n8n</span></button>
+      <button class="set-tab" data-set-tab="privacy"><i data-lucide="shield-check"></i><span>Privacy &amp; legal</span></button>
+      <button class="set-signout" id="settingsSignOut"><i data-lucide="log-out"></i><span>Sign out</span></button>
+    </aside>
 
-    <!-- Header -->
-    <div style="padding:22px 24px 18px;border-bottom:1px solid #0f172a;display:flex;justify-content:space-between;align-items:center;">
-      <h2 style="font-size:1.15rem;font-weight:600;color:#f9fafb;margin:0;">Settings</h2>
-      <button data-close-settings style="background:none;border:none;color:#6b7280;font-size:1.2rem;cursor:pointer;">✕</button>
-    </div>
+    <section class="set-main">
+      <button data-close-settings class="set-close" aria-label="Close">✕</button>
 
-    <div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px;">
+      <!-- ACCOUNT -->
+      <div class="set-panel active" data-set-panel="account">
+        <h2>Account</h2><p class="set-sub">Your profile and how you sign in.</p>
+        <div class="set-card set-profile">
+          <div id="settingsAvatar" class="set-avatar">?</div>
+          <div class="set-grow"><div id="settingsName" class="set-name">Not signed in</div><div id="settingsEmail" class="set-muted">Sign in to save your work</div></div>
+          <button id="settingsAuthBtn" class="set-btn primary">Sign in</button>
+        </div>
+        <div class="set-grid" id="settingsAccountGrid">
+          <div class="set-card"><div class="set-label">Sign-in method</div><div class="set-value" id="setProvider">—</div></div>
+          <div class="set-card"><div class="set-label">Member since</div><div class="set-value" id="setSince">—</div></div>
+          <div class="set-card"><div class="set-label">Plan</div><div class="set-value" id="setPlan">—</div></div>
+          <div class="set-card"><div class="set-label">Generations</div><div class="set-value" id="setGenCount">—</div></div>
+        </div>
+        <div class="set-card set-row">
+          <div class="set-grow"><div class="set-name">Remember my email</div><div class="set-muted">Fill in your email automatically next time on this device.</div></div>
+          <label class="set-switch"><input type="checkbox" id="setRemember" /><span></span></label>
+        </div>
+        <div class="set-card set-row">
+          <div class="set-grow"><div class="set-name">Password</div><div class="set-muted">We send you a link to set a new password.</div></div>
+          <button class="set-btn" id="setResetPw">Send reset link</button>
+        </div>
+      </div>
 
-      <!-- Account -->
-      <div style="background:#020617;border:1px solid #111827;border-radius:12px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div id="settingsAvatar" style="width:38px;height:38px;border-radius:999px;background:linear-gradient(135deg,#38bdf8,#6366f1);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;color:#fff;flex-shrink:0;">?</div>
-          <div>
-            <div id="settingsName" style="font-size:.88rem;font-weight:600;color:#e5e7eb;">Not signed in</div>
-            <div id="settingsEmail" style="font-size:.75rem;color:#6b7280;">Sign in to save your work</div>
+      <!-- BILLING -->
+      <div class="set-panel" data-set-panel="billing">
+        <h2>Credits &amp; billing</h2><p class="set-sub">1 credit = €0.01. Failed generations are refunded automatically.</p>
+        <div class="set-card set-balance">
+          <div><div class="set-label">Balance</div><div class="set-big" id="setCredits">0</div><div class="set-muted" id="setCreditsEur">€0.00</div></div>
+          <div class="set-actions"><button class="set-btn" id="setTopup">Buy credits</button><button class="set-btn primary" id="setUpgrade">Upgrade plan</button></div>
+        </div>
+        <h3 class="set-h3">Payment history</h3>
+        <div class="set-card set-table" id="setPayments"><div class="set-muted">No payments yet.</div></div>
+        <p class="set-note">Invoices and receipts are sent by Stripe to your email. To cancel a subscription, write to us — it ends at the end of the paid month.</p>
+      </div>
+
+      <!-- API -->
+      <div class="set-panel" data-set-panel="api">
+        <h2>API &amp; n8n</h2><p class="set-sub">Use HOK Studio from n8n, Make, Zapier or your own code. Requests use your credits, with the same prices and content rules as the website.</p>
+        <div class="set-card">
+          <div class="set-row" style="padding:0;border:0;background:none;">
+            <div class="set-grow"><div class="set-name">Your API keys</div><div class="set-muted">Keep keys secret. Anyone with a key can spend your credits. Max 5 keys.</div></div>
+            <input id="setKeyName" class="set-input" placeholder="Key name, e.g. n8n" maxlength="40" />
+            <button class="set-btn primary" id="setNewKey">+ New key</button>
           </div>
+          <div id="setNewKeyBox" class="set-newkey" style="display:none;">
+            <div class="set-label">Copy your key now — it will not be shown again</div>
+            <div class="set-code-row"><code id="setNewKeyValue"></code><button class="set-btn" data-copy-target="setNewKeyValue">Copy</button></div>
+          </div>
+          <div id="setKeys" class="set-keys"><div class="set-muted">Sign in to create API keys.</div></div>
         </div>
-        <button id="settingsAuthBtn" style="padding:6px 14px;border-radius:999px;border:1px solid #1e293b;background:#0f172a;color:#e5e7eb;font-size:.78rem;cursor:pointer;white-space:nowrap;">Sign in</button>
-      </div>
 
-      <!-- Plan + Upgrade -->
-      <div style="background:#020617;border:1px solid #111827;border-radius:12px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;">
-        <div>
-          <div style="font-size:.88rem;font-weight:600;color:#f97316;">No Active Plan</div>
-          <div style="font-size:.75rem;color:#6b7280;margin-top:2px;">Buy credits to start generating</div>
+        <h3 class="set-h3">Connect n8n in 3 steps</h3>
+        <ol class="set-steps">
+          <li>Create a key above and copy it.</li>
+          <li>In n8n add an <b>HTTP Request</b> node → Method <b>POST</b> → URL <code class="api-base"></code><code>/api/jobs/video</code>. Authentication: <b>Generic → Header Auth</b>, Name <code>Authorization</code>, Value <code>Bearer hok_…</code>.</li>
+          <li>Send a JSON body. Add <code>callback_url</code> (an n8n <b>Webhook</b> node URL) and we call it when the video is ready — or poll <code>GET /api/jobs/{job_id}</code> every 10 seconds.</li>
+        </ol>
+
+        <div class="set-card">
+          <div class="set-code-head"><span>Example request</span><button class="set-btn small" data-copy-target="setCurl">Copy</button></div>
+          <pre class="set-pre" id="setCurl"></pre>
         </div>
-        <button onclick="closeAllModals();document.getElementById('modalUpgrade').style.display='flex';document.getElementById('modalUpgrade').style.pointerEvents='auto';" style="padding:7px 16px;border-radius:999px;border:none;background:linear-gradient(135deg,#38bdf8,#6366f1);color:#fff;font-size:.78rem;cursor:pointer;font-weight:600;">Upgrade</button>
+
+        <h3 class="set-h3">Endpoints</h3>
+        <div class="set-card set-table">
+          <div class="set-tr"><span class="m post">POST</span><code>/api/jobs/image</code><span>prompt, quality (fast | pro), aspect</span></div>
+          <div class="set-tr"><span class="m post">POST</span><code>/api/jobs/video</code><span>prompt, model (veo | kling), seconds (8 | 16 | 24), aspect</span></div>
+          <div class="set-tr"><span class="m post">POST</span><code>/api/jobs/audio</code><span>prompt, mode (voice | music), seconds, voice</span></div>
+          <div class="set-tr"><span class="m post">POST</span><code>/api/jobs/ad</code><span>product, details, model, seconds</span></div>
+          <div class="set-tr"><span class="m post">POST</span><code>/api/jobs/film</code><span>story, model, total (24 | 40 | 60)</span></div>
+          <div class="set-tr"><span class="m post">POST</span><code>/api/jobs/prompt</code><span>prompt → a professional prompt (Prompt Pro)</span></div>
+          <div class="set-tr"><span class="m get">GET</span><code>/api/jobs/{job_id}</code><span>status: running | done | failed, results[].url</span></div>
+          <div class="set-tr"><span class="m post">POST</span><code>/api/quote/{kind}</code><span>price in credits, before you generate (no key needed)</span></div>
+          <div class="set-tr"><span class="m get">GET</span><code>/api/profile</code><span>your credit balance</span></div>
+        </div>
+        <p class="set-note">Limit: 30 requests per minute per key. Result files from the AI providers expire — download them in your workflow.</p>
       </div>
 
-      <!-- Sign out -->
-      <div id="settingsSignOutRow" style="display:none;">
-        <button id="settingsSignOut" style="width:100%;padding:10px;border-radius:10px;border:1px solid #1f2937;background:transparent;color:#f87171;font-size:.85rem;cursor:pointer;">Sign out</button>
+      <!-- PRIVACY -->
+      <div class="set-panel" data-set-panel="privacy">
+        <h2>Privacy &amp; legal</h2><p class="set-sub">Your data, your rights (GDPR).</p>
+        <div class="set-grid">
+          <a class="set-card set-link" href="legal.html#privacy" target="_blank"><i data-lucide="lock"></i><span>Privacy Policy</span></a>
+          <a class="set-card set-link" href="legal.html#terms" target="_blank"><i data-lucide="file-text"></i><span>Terms of Use</span></a>
+          <a class="set-card set-link" href="legal.html#content" target="_blank"><i data-lucide="shield-alert"></i><span>Content Rules</span></a>
+          <a class="set-card set-link" href="legal.html#impressum" target="_blank"><i data-lucide="building-2"></i><span>Impressum</span></a>
+        </div>
+        <div class="set-card set-row">
+          <div class="set-grow"><div class="set-name">Download my data</div><div class="set-muted">Your profile, generations and payments as a JSON file.</div></div>
+          <button class="set-btn" id="setExport">Download</button>
+        </div>
+        <div class="set-card set-row set-danger">
+          <div class="set-grow"><div class="set-name">Delete account</div><div class="set-muted">Deletes your account, credits, files list and API keys. This cannot be undone.</div></div>
+          <button class="set-btn danger" id="setDelete">Delete account</button>
+        </div>
       </div>
-
-    </div>
+    </section>
   </div>
 </div>
 
@@ -2266,7 +2355,29 @@ const toast = (msg, type = "info") => {
 };
 const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const fullUrl    = url => (!url ? "" : /^(https?:|data:)/.test(url) ? url : API_BASE + url);
-const downloadBtn = url => url ? `<a class="btn-download" href="${url}" download target="_blank" rel="noopener">⬇ Download</a>` : "";
+const downloadBtn = url => url ? `<button type="button" class="btn-download" data-download="${url}">⬇ Download</button>` : "";
+
+// Cross-origin files (fal.media) ignore <a download>, so fetch the file and save it as a blob.
+document.addEventListener("click", async e => {
+  const btn = e.target.closest("[data-download]"); if (!btn) return;
+  e.preventDefault();
+  const url = btn.dataset.download, label = btn.textContent;
+  const ext = (url.split("?")[0].match(/\.(mp4|mov|webm|png|jpe?g|webp|mp3|wav)$/i) || [, url.includes("/audio/") ? "mp3" : "mp4"])[1];
+  const name = `hok-studio-ai-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.${ext}`;
+  btn.disabled = true; btn.textContent = "⏳ Downloading…";
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(r.status);
+    const blobUrl = URL.createObjectURL(await r.blob());
+    const a = Object.assign(document.createElement("a"), { href: blobUrl, download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
+    toast("Downloaded ✅ " + name, "success");
+  } catch {
+    window.open(url, "_blank", "noopener");
+    toast("Opened in a new tab — right-click the video → Save as…", "info");
+  } finally { btn.disabled = false; btn.textContent = label; }
+});
 const errorBox   = msg => `<div style="padding:12px;border:1px solid #f87171;border-radius:12px;background:#020617;color:#f87171;font-size:.85rem;">❌ ${escapeHtml(msg)}</div>`;
 const fileToDataUrl = file => new Promise(resolve => {
   if (!file) return resolve("");
@@ -2446,7 +2557,7 @@ const renderJobResult = (preview, d) => {
     else                         media = `<img class="stage-media" src="${url}" />`;
     return `<div class="stage-item">${label}${media}<div class="stage-actions">${downloadBtn(url)}<a class="btn-open" href="${url}" target="_blank" rel="noopener">⤢ Open full size</a></div></div>`;
   }).join("");
-  const chips = [d.duration, d.aspect, d.model && d.model.toUpperCase()].filter(Boolean).map(c => `<span class="stage-chip">${escapeHtml(c)}</span>`).join("");
+  const chips = `<span class="stage-chip ai">✦ AI-generated</span>` + [d.duration, d.aspect, d.model && d.model.toUpperCase()].filter(Boolean).map(c => `<span class="stage-chip">${escapeHtml(c)}</span>`).join("");
   const text = d.text && d.kind !== "prompt" ? `<details class="stage-prompt"><summary>Prompt used</summary><div>${escapeHtml(d.text)}</div></details>` : "";
   preview.innerHTML = `<div class="stage-result">${items}<div class="stage-meta">${chips}<span>Charged: <strong style="color:#38bdf8;">${eur(d.cost)}</strong></span></div>${text}</div>`;
 };
@@ -2454,6 +2565,11 @@ const renderJobResult = (preview, d) => {
 // Starts a job on the server, waits for it, and returns the result (or null on failure).
 const runJob = async (kind, body, { btn, preview, waitText }) => {
   if (!currentUser) { openAuth("signin"); return null; }
+  if (body.reference_image) {
+    const cb = (preview || btn)?.closest(".modal-backdrop")?.querySelector(".consent-upload input");
+    if (cb && !cb.checked) { toast("Please confirm you own the photo and have consent of anyone in it.", "error"); cb.closest(".consent-upload").classList.add("shake"); setTimeout(() => cb.closest(".consent-upload").classList.remove("shake"), 600); return null; }
+    body.image_consent = true;
+  }
   if (btn) btn.disabled = true;
   const t0 = Date.now(), expectMs = (body.total || body.seconds > 8 ? 60 * (body.total || body.seconds) / 8 : 90) * 1000;
   if (preview) { preview.style.display = "flex"; preview.innerHTML = spinner(waitText || "Generating…"); }
@@ -2531,10 +2647,35 @@ const PRICES = () => {
 };
 const fmtN = n => n.toLocaleString("en-US");
 
+// EU / German law for digital content: before paying, the buyer agrees that delivery starts
+// immediately and that the right of withdrawal ends once credits are used.
+const askCheckoutConsent = () => new Promise(resolve => {
+  let m = $("modalConsent");
+  if (!m) {
+    m = document.createElement("div"); m.id = "modalConsent"; m.className = "consent-backdrop";
+    m.innerHTML = `
+      <div class="consent-box">
+        <h3>Before you pay</h3>
+        <label class="auth-check"><input type="checkbox" id="consentTerms" /> <span>I accept the <a href="legal.html#terms" target="_blank">Terms</a>, <a href="legal.html#content" target="_blank">Content Rules</a> and <a href="legal.html#privacy" target="_blank">Privacy Policy</a>.</span></label>
+        <label class="auth-check"><input type="checkbox" id="consentWithdrawal" /> <span>I want my credits to be available immediately. I know that I lose my <a href="legal.html#withdrawal" target="_blank">right of withdrawal</a> once I start using the credits.</span></label>
+        <p class="consent-note">Subscriptions renew monthly and can be cancelled any time. Prices include VAT where applicable.</p>
+        <div class="consent-actions"><button type="button" class="btn-small" id="consentCancel">Cancel</button><button type="button" class="btn-small primary" id="consentOk" disabled>Continue to payment</button></div>
+      </div>`;
+    document.body.appendChild(m);
+    const sync = () => $("consentOk").disabled = !($("consentTerms").checked && $("consentWithdrawal").checked);
+    $("consentTerms").addEventListener("change", sync); $("consentWithdrawal").addEventListener("change", sync);
+  }
+  $("consentTerms").checked = $("consentWithdrawal").checked = false; $("consentOk").disabled = true;
+  m.style.display = "flex";
+  const done = v => { m.style.display = "none"; $("consentOk").onclick = $("consentCancel").onclick = null; resolve(v); };
+  $("consentOk").onclick = () => done(true); $("consentCancel").onclick = () => done(false);
+});
+
 const startCheckout = async plan => {
   if (!currentUser) { openAuth("signin"); return; }
+  if (!(await askCheckoutConsent())) return;
   try {
-    const r = await fetch(`${API_BASE}/api/stripe/checkout`, { method: "POST", headers: await authHeaders(), body: JSON.stringify({ plan }) });
+    const r = await fetch(`${API_BASE}/api/stripe/checkout`, { method: "POST", headers: await authHeaders(), body: JSON.stringify({ plan, withdrawal_consent: true }) });
     const d = await r.json();
     if (d.url) location.href = d.url; else toast("Payment error: " + (d.error || "unknown"), "error");
   } catch (e) { toast("Payment error: " + e.message, "error"); }
@@ -2646,58 +2787,113 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (window.lucide) lucide.createIcons();
   }
 
-  // ---- Auth modal ----
+  // ---- Auth modal: Google / Microsoft (Outlook) + email ----
+  // A real <form> with autocomplete lets the browser / password manager remember the login.
   if (!$("modalAuth")) {
     const authModal = document.createElement("div");
     authModal.id = "modalAuth"; authModal.className = "modal-backdrop"; authModal.style.display = "none";
-    const input = "background:#020617;border:1px solid #1f2937;color:#e5e7eb;border-radius:10px;padding:10px 12px;font-size:.88rem;outline:none;width:100%;box-sizing:border-box;";
     authModal.innerHTML = `
-      <div class="modal-box" style="width:420px;max-width:calc(100% - 32px);">
+      <div class="modal-box auth-box">
+        <div class="auth-brand"><img src="images/hok-emblem.webp" alt="HOK Studio" /><span>HOK Studio</span></div>
         <div class="modal-header">
           <div><h2 id="authTitle">Sign in</h2><p id="authSubtitle">Welcome back to HOK Studio.</p></div>
-          <button id="closeAuth" style="background:none;border:none;color:#9ca3af;font-size:1.1rem;cursor:pointer;">✕</button>
+          <button id="closeAuth" class="auth-close" type="button">✕</button>
         </div>
-        <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
-          <input id="authEmail" type="email" placeholder="Email address" style="${input}" />
-          <input id="authPassword" type="password" placeholder="Password" style="${input}" />
-          <input id="authName" type="text" placeholder="Display name (sign up only)" style="${input}display:none;" />
-          <div id="authError" style="color:#f87171;font-size:.78rem;display:none;"></div>
-          <button id="authSubmit" class="btn-main full">Sign in</button>
-          <p style="text-align:center;font-size:.8rem;color:#9ca3af;"><span id="authToggleText">Don't have an account?</span><span id="authToggleBtn" style="color:#38bdf8;cursor:pointer;margin-left:4px;">Sign up</span></p>
+        <div class="auth-oauth">
+          <button type="button" class="auth-provider" data-provider="google">
+            <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+            Continue with Google
+          </button>
+          <button type="button" class="auth-provider" data-provider="azure">
+            <svg width="18" height="18" viewBox="0 0 23 23"><path fill="#f35325" d="M1 1h10v10H1z"/><path fill="#81bc06" d="M12 1h10v10H12z"/><path fill="#05a6f0" d="M1 12h10v10H1z"/><path fill="#ffba08" d="M12 12h10v10H12z"/></svg>
+            Continue with Microsoft / Outlook
+          </button>
         </div>
+        <div class="auth-or"><span>or with email</span></div>
+        <form id="authForm" class="auth-form" autocomplete="on">
+          <input id="authName" name="name" type="text" autocomplete="name" placeholder="Display name" style="display:none;" />
+          <input id="authEmail" name="email" type="email" autocomplete="username email" placeholder="Email address" required />
+          <input id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="Password" required minlength="6" />
+          <label class="auth-check"><input type="checkbox" id="authRemember" checked /> Remember my email on this device</label>
+          <label class="auth-check" id="authTermsRow" style="display:none;"><input type="checkbox" id="authTerms" /> <span>I am 18 or older and accept the <a href="legal.html#terms" target="_blank">Terms</a>, <a href="legal.html#content" target="_blank">Content Rules</a> and <a href="legal.html#privacy" target="_blank">Privacy Policy</a>.</span></label>
+          <div id="authError" class="auth-error"></div>
+          <button id="authSubmit" type="submit" class="btn-main full">Sign in</button>
+        </form>
+        <p class="auth-links"><span id="authForgot">Forgot password?</span></p>
+        <p class="auth-links"><span id="authToggleText">Don't have an account?</span><span id="authToggleBtn">Sign up</span></p>
+        <p class="auth-legal">By continuing with Google or Microsoft you accept the <a href="legal.html#terms" target="_blank">Terms</a> and <a href="legal.html#privacy" target="_blank">Privacy Policy</a> and confirm you are 18+.</p>
       </div>`;
     document.body.appendChild(authModal);
     $("closeAuth")?.addEventListener("click", closeAllModals);
+    // Show Google / Microsoft only once they are switched on in Supabase → Authentication → Providers.
+    fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } }).then(r => r.json()).then(d => {
+      let any = false;
+      document.querySelectorAll(".auth-provider").forEach(b => { const on = !!d.external?.[b.dataset.provider]; b.style.display = on ? "" : "none"; any ||= on; });
+      if (!any) { document.querySelector(".auth-oauth").style.display = "none"; document.querySelector(".auth-or").style.display = "none"; document.querySelector(".auth-legal").style.display = "none"; }
+    }).catch(() => {});
   }
 
+  const REMEMBER_KEY = "hok_last_email";
   let authMode = "signin";
   openAuth = (mode = "signin") => {
     authMode = mode;
-    $("authTitle").textContent      = mode === "signin" ? "Sign in" : "Create account";
-    $("authSubtitle").textContent   = mode === "signin" ? "Welcome back to HOK Studio." : "Start creating with AI.";
-    $("authSubmit").textContent     = mode === "signin" ? "Sign in" : "Sign up";
-    $("authName").style.display     = mode === "signup" ? "block" : "none";
-    $("authToggleText").textContent = mode === "signin" ? "Don't have an account?" : "Already have an account?";
-    $("authToggleBtn").textContent  = mode === "signin" ? "Sign up" : "Sign in";
+    const up = mode === "signup";
+    $("authTitle").textContent      = up ? "Create account" : "Sign in";
+    $("authSubtitle").textContent   = up ? "Start creating with AI." : "Welcome back to HOK Studio.";
+    $("authSubmit").textContent     = up ? "Create account" : "Sign in";
+    $("authName").style.display     = up ? "block" : "none";
+    $("authTermsRow").style.display = up ? "flex" : "none";
+    $("authForgot").style.display   = up ? "none" : "inline";
+    $("authPassword").setAttribute("autocomplete", up ? "new-password" : "current-password");
+    $("authToggleText").textContent = up ? "Already have an account?" : "Don't have an account?";
+    $("authToggleBtn").textContent  = up ? "Sign in" : "Sign up";
     $("authError").style.display = "none";
+    const saved = localStorage.getItem(REMEMBER_KEY);
+    if (saved && !$("authEmail").value) $("authEmail").value = saved;
     openModal($("modalAuth"));
+    setTimeout(() => ($("authEmail").value ? $("authPassword") : $("authEmail")).focus(), 50);
   };
+  const authError = msg => { const e = $("authError"); e.textContent = msg; e.style.display = msg ? "block" : "none"; };
   $("btnSignIn")?.addEventListener("click", () => openAuth("signin"));
   $("btnSignUp")?.addEventListener("click", () => openAuth("signup"));
   $("authToggleBtn")?.addEventListener("click", () => openAuth(authMode === "signin" ? "signup" : "signin"));
-  $("authSubmit")?.addEventListener("click", async () => {
-    const email = $("authEmail").value.trim(), password = $("authPassword").value, name = $("authName").value.trim(), errEl = $("authError");
-    errEl.style.display = "none";
-    if (!email || !password) { errEl.textContent = "Please fill in email and password."; errEl.style.display = "block"; return; }
+
+  document.querySelectorAll(".auth-provider").forEach(b => b.addEventListener("click", async () => {
+    const provider = b.dataset.provider;
+    b.disabled = true;
+    const { error } = await sb.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: location.origin + location.pathname, scopes: provider === "azure" ? "email openid profile" : undefined }
+    });
+    if (error) { authError(error.message.includes("not enabled") ? `${provider === "azure" ? "Microsoft" : "Google"} sign-in is not switched on yet.` : error.message); b.disabled = false; }
+  }));
+
+  $("authForgot")?.addEventListener("click", async () => {
+    const email = $("authEmail").value.trim();
+    if (!email) { authError("Write your email first, then click “Forgot password?”."); return; }
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    authError(""); toast(error ? error.message : "Check your email for the reset link.", error ? "error" : "success");
+  });
+
+  $("authForm")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    const email = $("authEmail").value.trim(), password = $("authPassword").value, name = $("authName").value.trim();
+    authError("");
+    if (!email || !password) { authError("Please fill in email and password."); return; }
+    if (authMode === "signup" && !$("authTerms").checked) { authError("Please confirm you are 18+ and accept the Terms."); return; }
     const btn = $("authSubmit"); btn.textContent = "Loading…"; btn.disabled = true;
     const { error } = authMode === "signin"
       ? await sb.auth.signInWithPassword({ email, password })
-      : await sb.auth.signUp({ email, password, options: { data: { name: name || email.split("@")[0] } } });
-    if (error) { errEl.textContent = error.message; errEl.style.display = "block"; }
-    else { closeAllModals(); if (authMode === "signup") toast("Account created! Check your email to confirm.", "success"); }
-    btn.textContent = authMode === "signin" ? "Sign in" : "Sign up"; btn.disabled = false;
+      : await sb.auth.signUp({ email, password, options: { data: { name: name || email.split("@")[0], terms_accepted_at: new Date().toISOString() }, emailRedirectTo: location.origin + location.pathname } });
+    if (error) authError(error.message);
+    else {
+      if ($("authRemember").checked) localStorage.setItem(REMEMBER_KEY, email); else localStorage.removeItem(REMEMBER_KEY);
+      $("authPassword").value = "";
+      closeAllModals();
+      if (authMode === "signup") toast("Account created! Check your email to confirm.", "success");
+    }
+    btn.textContent = authMode === "signin" ? "Sign in" : "Create account"; btn.disabled = false;
   });
-  ["authEmail", "authPassword", "authName"].forEach(id => $(id)?.addEventListener("keydown", e => { if (e.key === "Enter") $("authSubmit").click(); }));
 
   // ---- Session ----
   populateCharSelects();
@@ -2712,6 +2908,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   sb.auth.onAuthStateChange((_e, s) => { if ((s?.user?.id || null) !== (currentUser?.id || null)) onSession(s); else window.authToken = s?.access_token || null; });
   checkPaymentReturn();
   renderPlans(); loadPricing().then(renderPlans);
+
+  // ---- Consent for uploaded photos (real people / GDPR / AI Act) ----
+  ["modalCharacter", "modalImage", "modalVideo", "modalAd"].forEach(id => {
+    const area = document.querySelector(`#${id} .upload-area`); if (!area) return;
+    const l = document.createElement("label"); l.className = "consent-upload";
+    l.innerHTML = `<input type="checkbox" /> <span>I own this photo and everyone shown in it agreed. No photos of other real people without consent.</span>`;
+    area.insertAdjacentElement("afterend", l);
+  });
 
   // ============================================================
   // STUDIO LAYOUT — big preview stage on the left, controls on the right,
@@ -3016,17 +3220,132 @@ document.addEventListener("DOMContentLoaded", async () => {
   // ============================================================
   // SETTINGS
   // ============================================================
+  const setFetch = async (path, opts = {}) => {
+    const r = await fetch(`${API_BASE}${path}`, { ...opts, headers: await authHeaders() });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || `Error ${r.status}`);
+    return d;
+  };
+  const fmtDate = t => t ? new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—";
+
+  async function renderKeys() {
+    const box = $("setKeys");
+    if (!currentUser) { box.innerHTML = `<div class="set-muted">Sign in to create API keys.</div>`; return; }
+    try {
+      const { keys } = await setFetch("/api/keys");
+      box.innerHTML = keys.length ? keys.map(k => `
+        <div class="set-key">
+          <i data-lucide="key-round"></i>
+          <div class="set-grow"><div class="set-name">${escapeHtml(k.name)}</div><div class="set-muted"><code>${escapeHtml(k.prefix)}…</code> · created ${fmtDate(k.created_at)} · ${k.last_used_at ? "last used " + fmtDate(k.last_used_at) : "never used"}</div></div>
+          <button class="set-btn danger small" data-revoke="${k.id}">Delete</button>
+        </div>`).join("") : `<div class="set-muted">No keys yet.</div>`;
+      window.lucide?.createIcons();
+    } catch (e) { box.innerHTML = `<div class="set-muted">${escapeHtml(e.message)}</div>`; }
+  }
+
+  async function renderPayments() {
+    const box = $("setPayments");
+    if (!currentUser) { box.innerHTML = `<div class="set-muted">Sign in to see your payments.</div>`; return; }
+    const { data } = await sb.from("payments").select("plan,credits,amount_cents,created_at").order("created_at", { ascending: false }).limit(10);
+    box.innerHTML = data?.length ? data.map(p => `<div class="set-tr"><span>${fmtDate(p.created_at)}</span><span>${escapeHtml(p.plan.replace(/_/g, " "))}</span><span>+${p.credits} credits</span><strong>€${(p.amount_cents / 100).toFixed(2)}</strong></div>`).join("") : `<div class="set-muted">No payments yet.</div>`;
+  }
+
   function updateSettingsUI() {
     const signedIn = !!currentUser;
-    const name = currentUser?.user_metadata?.name || currentUser?.email?.split("@")[0] || "User";
+    const name = currentUser?.user_metadata?.name || currentUser?.user_metadata?.full_name || currentUser?.email?.split("@")[0] || "User";
     $("settingsName").textContent  = signedIn ? name : "Not signed in";
     $("settingsEmail").textContent = signedIn ? currentUser.email : "Sign in to save your work";
     $("settingsAvatar").textContent = signedIn ? name[0].toUpperCase() : "?";
-    $("settingsAuthBtn").style.display = signedIn ? "none" : "block";
-    $("settingsSignOutRow").style.display = signedIn ? "block" : "none";
+    $("settingsAuthBtn").style.display = signedIn ? "none" : "";
+    $("settingsSignOut").style.display = signedIn ? "" : "none";
+    const prov = currentUser?.app_metadata?.provider;
+    $("setProvider").textContent = !signedIn ? "—" : prov === "google" ? "Google" : prov === "azure" ? "Microsoft" : "Email & password";
+    $("setSince").textContent = fmtDate(currentUser?.created_at);
+    $("setRemember").checked = !!localStorage.getItem("hok_last_email");
+    $("setCredits").textContent = credits.toLocaleString();
+    $("setCreditsEur").textContent = `≈ €${(credits / 100).toFixed(2)} of generations`;
+    document.querySelectorAll(".api-base").forEach(el => el.textContent = API_BASE);
+    $("setCurl").textContent =
+`curl -X POST ${API_BASE}/api/jobs/video \\
+  -H "Authorization: Bearer hok_YOUR_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "prompt": "A purple eagle flying over mountains at sunrise",
+    "model": "veo",
+    "seconds": 8,
+    "aspect": "16:9",
+    "callback_url": "https://your-n8n.app/webhook/hok"
+  }'
+
+# → { "job_id": "…", "credits_used": 480 }
+curl ${API_BASE}/api/jobs/JOB_ID -H "Authorization: Bearer hok_YOUR_KEY"
+# → { "status": "done", "results": [{ "type": "video", "url": "https://…" }] }`;
+    $("setPlan").textContent = "—"; $("setGenCount").textContent = "—";
+    if (signedIn) {
+      sb.from("profiles").select("plan").eq("id", currentUser.id).single().then(({ data }) => { $("setPlan").textContent = data?.plan ? data.plan.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()) : "Free"; });
+      sb.from("generations").select("id", { count: "exact", head: true }).then(({ count }) => { $("setGenCount").textContent = (count ?? 0).toLocaleString(); });
+    }
+    renderKeys(); renderPayments();
+    window.lucide?.createIcons();
   }
+
+  document.querySelectorAll("[data-set-tab]").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-set-tab]").forEach(x => x.classList.toggle("active", x === b));
+    document.querySelectorAll("[data-set-panel]").forEach(x => x.classList.toggle("active", x.dataset.setPanel === b.dataset.setTab));
+  }));
   $("settingsAuthBtn")?.addEventListener("click", () => openAuth("signin"));
   $("settingsSignOut")?.addEventListener("click", async () => { await sb.auth.signOut(); closeAllModals(); });
+  $("setUpgrade")?.addEventListener("click", () => { closeAllModals(); openUpgrade(); });
+  $("setTopup")?.addEventListener("click", () => { closeAllModals(); openUpgrade(); });
+  $("setRemember")?.addEventListener("change", e => {
+    if (e.target.checked && currentUser) localStorage.setItem("hok_last_email", currentUser.email);
+    else localStorage.removeItem("hok_last_email");
+    toast(e.target.checked ? "Email will be remembered on this device." : "Email forgotten on this device.", "success");
+  });
+  $("setResetPw")?.addEventListener("click", async () => {
+    if (!currentUser) return openAuth("signin");
+    const { error } = await sb.auth.resetPasswordForEmail(currentUser.email, { redirectTo: location.origin + location.pathname });
+    toast(error ? error.message : "Reset link sent to " + currentUser.email, error ? "error" : "success");
+  });
+  $("setNewKey")?.addEventListener("click", async () => {
+    if (!currentUser) return openAuth("signin");
+    const btn = $("setNewKey"); btn.disabled = true;
+    try {
+      const d = await setFetch("/api/keys", { method: "POST", body: JSON.stringify({ name: $("setKeyName").value.trim() || "n8n" }) });
+      $("setNewKeyValue").textContent = d.key; $("setNewKeyBox").style.display = "block"; $("setKeyName").value = "";
+      renderKeys();
+    } catch (e) { toast(e.message, "error"); }
+    btn.disabled = false;
+  });
+  document.addEventListener("click", async e => {
+    const copy = e.target.closest("[data-copy-target]");
+    if (copy) { await navigator.clipboard.writeText($(copy.dataset.copyTarget).textContent); toast("Copied ✅", "success"); return; }
+    const rev = e.target.closest("[data-revoke]");
+    if (rev) {
+      if (!confirm("Delete this API key? Workflows that use it will stop working.")) return;
+      try { await setFetch(`/api/keys/${rev.dataset.revoke}`, { method: "DELETE" }); toast("Key deleted.", "success"); $("setNewKeyBox").style.display = "none"; renderKeys(); }
+      catch (err) { toast(err.message, "error"); }
+    }
+  });
+  $("setExport")?.addEventListener("click", async () => {
+    if (!currentUser) return openAuth("signin");
+    const [profile, generations, payments] = await Promise.all([
+      sb.from("profiles").select("*").eq("id", currentUser.id).single(),
+      sb.from("generations").select("*").order("created_at", { ascending: false }),
+      sb.from("payments").select("*").order("created_at", { ascending: false })
+    ]);
+    const data = { exported_at: new Date().toISOString(), account: { id: currentUser.id, email: currentUser.email, created_at: currentUser.created_at }, profile: profile.data, generations: generations.data, payments: payments.data };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.download = "hok-studio-my-data.json"; a.click(); URL.revokeObjectURL(a.href);
+  });
+  $("setDelete")?.addEventListener("click", async () => {
+    if (!currentUser) return openAuth("signin");
+    const typed = prompt('This permanently deletes your account and remaining credits. Type DELETE to confirm.');
+    if (typed !== "DELETE") return;
+    try { await setFetch("/api/account", { method: "DELETE", body: JSON.stringify({ confirm: "DELETE" }) }); localStorage.removeItem("hok_last_email"); await sb.auth.signOut(); closeAllModals(); toast("Your account was deleted.", "success"); }
+    catch (e) { toast(e.message, "error"); }
+  });
 
   // ============================================================
   // SEARCH + SHOW ALL CHARACTERS
@@ -3122,6 +3441,126 @@ document.addEventListener("DOMContentLoaded", async () => {
   /* ===== HOME: characters 5 per row ===== */
   @media (min-width: 1280px) { .char-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .char-img { height: 240px; } }
   @media (min-width: 1101px) and (max-width: 1279px) { .char-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  /* ===== SETTINGS ===== */
+  .modal-box.set-box { width: min(1060px, 96vw); height: min(720px, 90vh); max-width: none; padding: 0; display: grid; grid-template-columns: 240px 1fr; overflow: hidden; text-align: left; }
+  .set-nav { background: #030712; border-right: 1px solid #0f172a; padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .set-nav-head { display: flex; align-items: center; gap: 10px; padding: 0 8px 16px; margin-bottom: 8px; border-bottom: 1px solid #0f172a; }
+  .set-nav-head img { width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 0 10px rgba(168,85,247,.5)); }
+  .set-nav-head strong { display: block; color: #f9fafb; font-size: .95rem; }
+  .set-nav-head small { color: #64748b; font-size: .72rem; }
+  .set-tab, .set-signout { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid transparent; background: none; color: #94a3b8; font-size: .86rem; cursor: pointer; text-align: left; transition: .15s; }
+  .set-tab svg, .set-signout svg { width: 17px; height: 17px; }
+  .set-tab:hover { background: #0b1120; color: #e2e8f0; }
+  .set-tab.active { background: linear-gradient(135deg, rgba(168,85,247,.16), rgba(56,189,248,.1)); border-color: rgba(168,85,247,.3); color: #f5f3ff; }
+  .set-signout { margin-top: auto; color: #f87171; }
+  .set-signout:hover { background: rgba(248,113,113,.08); }
+  .set-main { position: relative; overflow-y: auto; padding: 28px 32px 32px; }
+  .set-close { position: absolute; top: 18px; right: 20px; background: none; border: none; color: #64748b; font-size: 1.15rem; cursor: pointer; }
+  .set-panel { display: none; flex-direction: column; gap: 12px; }
+  .set-panel.active { display: flex; animation: setIn .2s ease; }
+  @keyframes setIn { from { opacity: 0; transform: translateY(4px); } }
+  .set-panel h2 { font-size: 1.35rem; color: #f9fafb; margin: 0; }
+  .set-sub { color: #64748b; font-size: .84rem; margin: -6px 0 6px; max-width: 640px; }
+  .set-h3 { font-size: .9rem; color: #e2e8f0; margin: 12px 0 0; }
+  .set-card { background: #020617; border: 1px solid #111827; border-radius: 14px; padding: 14px 16px; }
+  .set-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .set-grow { flex: 1; min-width: 180px; }
+  .set-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .set-profile { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, rgba(168,85,247,.1), rgba(2,6,23,1) 60%); }
+  .set-avatar { width: 52px; height: 52px; border-radius: 999px; background: linear-gradient(135deg, #a855f7, #38bdf8); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem; color: #fff; flex-shrink: 0; }
+  .set-name { font-size: .9rem; font-weight: 600; color: #e5e7eb; }
+  .set-muted { font-size: .76rem; color: #64748b; line-height: 1.5; }
+  .set-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: #64748b; margin-bottom: 4px; }
+  .set-value { font-size: .95rem; font-weight: 600; color: #e2e8f0; }
+  .set-big { font-size: 2.1rem; font-weight: 800; color: #f9fafb; line-height: 1.1; }
+  .set-balance { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 22px; background: radial-gradient(circle at 100% 0, rgba(168,85,247,.22), transparent 55%), #020617; }
+  .set-actions { display: flex; gap: 8px; }
+  .set-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid #1e293b; background: #0f172a; color: #e5e7eb; font-size: .8rem; cursor: pointer; white-space: nowrap; transition: .15s; }
+  .set-btn:hover { border-color: #334155; }
+  .set-btn.primary { border: none; background: linear-gradient(135deg, #a855f7, #6366f1); color: #fff; font-weight: 600; }
+  .set-btn.danger { color: #f87171; border-color: rgba(248,113,113,.35); background: transparent; }
+  .set-btn.small { padding: 5px 10px; font-size: .72rem; }
+  .set-btn:disabled { opacity: .5; cursor: wait; }
+  .set-input { background: #0b1120; border: 1px solid #1e293b; color: #e5e7eb; border-radius: 999px; padding: 8px 14px; font-size: .8rem; outline: none; width: 170px; }
+  .set-input:focus { border-color: #a855f7; }
+  .set-switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
+  .set-switch input { opacity: 0; width: 0; height: 0; }
+  .set-switch span { position: absolute; inset: 0; background: #1e293b; border-radius: 999px; cursor: pointer; transition: .2s; }
+  .set-switch span::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+  .set-switch input:checked + span { background: #a855f7; }
+  .set-switch input:checked + span::before { transform: translateX(18px); }
+  .set-keys { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .set-key { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: #0b1120; border: 1px solid #111827; }
+  .set-key svg { width: 18px; color: #c084fc; }
+  .set-newkey { margin-top: 14px; padding: 12px; border-radius: 10px; border: 1px dashed rgba(250,204,21,.5); background: rgba(250,204,21,.06); }
+  .set-code-row { display: flex; gap: 8px; align-items: center; }
+  .set-code-row code { flex: 1; font-size: .8rem; color: #fde68a; word-break: break-all; }
+  .set-panel code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .78rem; color: #c4b5fd; }
+  .set-steps { margin: 0; padding-left: 20px; color: #94a3b8; font-size: .84rem; line-height: 1.8; }
+  .set-code-head { display: flex; justify-content: space-between; align-items: center; font-size: .75rem; color: #64748b; margin-bottom: 8px; }
+  .set-pre { margin: 0; font: .76rem/1.6 ui-monospace, Menlo, Consolas, monospace; color: #c4b5fd; white-space: pre-wrap; word-break: break-all; }
+  .set-table { display: flex; flex-direction: column; padding: 6px 16px; }
+  .set-tr { display: grid; grid-template-columns: 60px minmax(160px, auto) 1fr; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid #0f172a; font-size: .78rem; color: #94a3b8; }
+  #setPayments .set-tr { grid-template-columns: 110px 1fr 120px 80px; }
+  .set-tr:last-child { border-bottom: 0; }
+  .m { font: 700 .66rem ui-monospace, monospace; padding: 3px 6px; border-radius: 6px; text-align: center; }
+  .m.post { background: rgba(168,85,247,.15); color: #d8b4fe; }
+  .m.get { background: rgba(34,197,94,.13); color: #86efac; }
+  .set-note { font-size: .74rem; color: #475569; }
+  .set-link { display: flex; align-items: center; gap: 10px; color: #cbd5e1; text-decoration: none; font-size: .85rem; transition: .15s; }
+  .set-link:hover { border-color: rgba(168,85,247,.4); color: #f5f3ff; }
+  .set-link svg { width: 18px; color: #c084fc; }
+  .set-danger { border-color: rgba(248,113,113,.25); }
+  @media (max-width: 760px) {
+    .modal-box.set-box { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: 92vh; }
+    .set-nav { flex-direction: row; overflow-x: auto; padding: 10px; border-right: 0; border-bottom: 1px solid #0f172a; }
+    .set-nav-head { display: none; }
+    .set-tab, .set-signout { width: auto; white-space: nowrap; margin: 0; }
+    .set-main { padding: 20px 16px; }
+    .set-tr { grid-template-columns: 50px 1fr; }
+    .set-tr > span:last-child { grid-column: 1 / -1; }
+  }
+
+  /* ===== AUTH ===== */
+  .modal-box.auth-box { width: 440px; max-width: calc(100% - 32px); text-align: left; padding: 24px; }
+  .auth-brand { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: -4px 0 14px; }
+  .auth-brand img { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 0 18px rgba(168,85,247,.6)); }
+  .auth-brand span { font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; color: #d8b4fe; }
+  .auth-close { background: none; border: none; color: #9ca3af; font-size: 1.1rem; cursor: pointer; }
+  .auth-oauth { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .auth-provider { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid #1f2937; background: #f8fafc; color: #0f172a; font-size: .88rem; font-weight: 600; cursor: pointer; transition: .15s; }
+  .auth-provider:hover { background: #fff; transform: translateY(-1px); }
+  .auth-provider:disabled { opacity: .6; cursor: wait; }
+  .auth-or { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; color: #64748b; font-size: .75rem; }
+  .auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: #1f2937; }
+  .auth-form { display: flex; flex-direction: column; gap: 10px; }
+  .auth-form input[type=email], .auth-form input[type=password], .auth-form input[type=text] { background: #020617; border: 1px solid #1f2937; color: #e5e7eb; border-radius: 10px; padding: 11px 12px; font-size: .88rem; outline: none; width: 100%; box-sizing: border-box; }
+  .auth-form input:focus { border-color: #38bdf8; }
+  .auth-check { display: flex; gap: 8px; align-items: flex-start; font-size: .78rem; color: #9ca3af; line-height: 1.45; cursor: pointer; }
+  .auth-check input { margin-top: 2px; accent-color: #38bdf8; }
+  .auth-check a, .auth-legal a { color: #38bdf8; }
+  .auth-error { color: #f87171; font-size: .78rem; display: none; }
+  .auth-links { text-align: center; font-size: .8rem; color: #9ca3af; margin-top: 10px; }
+  .auth-links span[id$="Btn"], #authForgot { color: #38bdf8; cursor: pointer; margin-left: 4px; }
+  .auth-legal { text-align: center; font-size: .7rem; color: #475569; margin-top: 12px; line-height: 1.5; }
+
+  /* ===== CONSENT ===== */
+  .consent-upload { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(56,189,248,.06); border: 1px solid rgba(56,189,248,.18); font-size: .74rem; color: #94a3b8; line-height: 1.45; cursor: pointer; }
+  .consent-upload input { margin-top: 2px; accent-color: #38bdf8; }
+  .consent-upload.shake { animation: shake .4s; border-color: #f87171; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .consent-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; z-index: 10001; }
+  .consent-box { width: 460px; max-width: calc(100% - 32px); background: #0b1120; border: 1px solid #1e293b; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 30px 80px rgba(0,0,0,.8); }
+  .consent-box h3 { font-size: 1.05rem; }
+  .consent-note { font-size: .72rem; color: #64748b; }
+  .consent-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .consent-actions .btn-small:disabled { opacity: .45; cursor: not-allowed; }
+  .stage-chip.ai { background: rgba(168,85,247,.12); border-color: rgba(168,85,247,.35); color: #d8b4fe; }
+  .footer { display: flex; flex-wrap: wrap; gap: 10px 20px; justify-content: space-between; align-items: center; }
+  .footer-links { display: flex; gap: 14px; flex-wrap: wrap; }
+  .footer-links a { color: #64748b; font-size: .75rem; }
+  .footer-links a:hover { color: #38bdf8; }
 
   /* ===== PLANS ===== */
   .upgrade-panel { max-height: 92vh; overflow-y: auto; width: 1120px; }
