@@ -2566,7 +2566,8 @@ const renderJobResult = (preview, d) => {
   }).join("");
   const chips = `<span class="stage-chip ai">✦ AI-generated</span>` + [d.duration, d.aspect, d.model && d.model.toUpperCase()].filter(Boolean).map(c => `<span class="stage-chip">${escapeHtml(c)}</span>`).join("");
   const text = d.text && d.kind !== "prompt" ? `<details class="stage-prompt"><summary>Prompt used</summary><div>${escapeHtml(d.text)}</div></details>` : "";
-  preview.innerHTML = `<div class="stage-result">${items}<div class="stage-meta">${chips}<span>Charged: <strong style="color:#38bdf8;">${eur(d.cost)}</strong></span></div>${text}</div>`;
+  const notice = d.notice ? `<div class="stage-notice" style="margin:0 0 10px;padding:10px 12px;border-radius:10px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);color:#fcd34d;font-size:13px;">⚠️ ${escapeHtml(d.notice)}</div>` : "";
+  preview.innerHTML = `<div class="stage-result">${notice}${items}<div class="stage-meta">${chips}<span>Charged: <strong style="color:#38bdf8;">${eur(d.cost)}</strong></span></div>${text}</div>`;
 };
 
 // Starts a job on the server, waits for it, and returns the result (or null on failure).
@@ -2595,7 +2596,7 @@ const runJob = async (kind, body, { btn, preview, waitText }) => {
         const byStep = p?.total ? Math.round((p.step + 0.5) / p.total * 100) : 0;
         preview.innerHTML = spinner(p?.label ? `${p.label}…` : (waitText || "Generating…"), Math.max(3, Math.min(95, Math.max(byTime, byStep))), el);
       }
-      if (s.status === "done") { renderJobResult(preview, s); toast("Ready ✅", "success"); loadUserGallery(); return s; }
+      if (s.status === "done") { if (s.credits_left != null) setCredits(s.credits_left); renderJobResult(preview, s); toast("Ready ✅", "success"); loadUserGallery(); return s; }
       if (s.status === "failed") { setCredits(s.credits_left); throw new Error((s.error || "Generation failed") + (s.refunded ? " — credits refunded." : "")); }
       if (!s.status) throw new Error(s.error || "Job lost — if credits were charged they will be refunded.");
     }
