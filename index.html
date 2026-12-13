@@ -1760,11 +1760,12 @@
 
         <!-- MODEL -->
         <h3 style="margin-top:14px;">Quality</h3>
-        <p class="modal-text">Two options only.</p>
+        <p class="modal-text">Fast for drafts, Pro to keep your character, Nano Banana 3 for the best detail and text.</p>
 
         <select class="select-small" id="imgModel" style="width:100%;margin-bottom:8px;">
           <option value="fast">Fast · Flux (cheapest)</option>
           <option value="pro">Pro · Nano Banana (best, keeps the character)</option>
+          <option value="nb3">New · Nano Banana 3 (sharpest text &amp; detail)</option>
         </select>
         
 
@@ -2643,20 +2644,20 @@ const TOPUPS = [{ id: "topup_5", price: 5 }, { id: "topup_10", price: 10 }, { id
 const planColors = ["#94a3b8", "#60a5fa", "#a78bfa", "#f87171"];
 
 // Same formula as the server: credits = ceil(cost_usd × margin × 100). Loaded from /api/pricing when available.
-let PRICING = { margin: 3, cost_usd: { veo_per_sec: 0.15, kling_per_sec: 0.14, img_fast: 0.01, img_pro: 0.08, voice_per_1k: 0.30, music_per_min: 0.80, llm: 0.01, stitch_per_clip: 0.01 } };
-const loadPricing = async () => { try { const d = await fetch(`${API_BASE}/api/pricing`).then(r => r.json()); if (d?.cost_usd) PRICING = { ...PRICING, ...d, cost_usd: { ...PRICING.cost_usd, ...d.cost_usd } }; } catch {} };
-const cr = usd => Math.max(1, Math.ceil(usd * PRICING.margin * 100));
+let PRICING = { margin: 3, margins: { veo: 2.5, kling: 2 }, cost_usd: { veo_per_sec: 0.15, kling_per_sec: 0.14, img_fast: 0.01, img_pro: 0.08, img_nb3: 0.07, voice_per_1k: 0.30, music_per_min: 0.80, llm: 0.01, stitch_per_clip: 0.01 } };
+const loadPricing = async () => { try { const d = await fetch(`${API_BASE}/api/pricing`).then(r => r.json()); if (d?.cost_usd) PRICING = { ...PRICING, ...d, margins: { ...PRICING.margins, ...(d.margins || {}) }, cost_usd: { ...PRICING.cost_usd, ...d.cost_usd } }; } catch {} };
+const cr = (usd, engine) => Math.max(1, Math.ceil(usd * ((engine && PRICING.margins?.[engine]) || PRICING.margin) * 100));
 const PRICES = () => {
   const c = PRICING.cost_usd;
   return {
-    veo8:   cr(8 * c.veo_per_sec),
-    veo16:  cr(16 * c.veo_per_sec + 2 * c.stitch_per_clip),
-    veo24:  cr(24 * c.veo_per_sec + 3 * c.stitch_per_clip),
-    kling8: cr(8 * c.kling_per_sec),
-    kling24: cr(24 * c.kling_per_sec + 3 * c.stitch_per_clip),
-    film60: cr(c.llm + 60 * c.veo_per_sec + 8 * c.stitch_per_clip),
-    film60k: cr(c.llm + 60 * c.kling_per_sec + 6 * c.stitch_per_clip),
-    imgPro: cr(c.img_pro), imgFast: cr(c.img_fast),
+    veo8:   cr(8 * c.veo_per_sec, "veo"),
+    veo16:  cr(16 * c.veo_per_sec + 2 * c.stitch_per_clip, "veo"),
+    veo24:  cr(24 * c.veo_per_sec + 3 * c.stitch_per_clip, "veo"),
+    kling8: cr(8 * c.kling_per_sec, "kling"),
+    kling24: cr(24 * c.kling_per_sec + 3 * c.stitch_per_clip, "kling"),
+    film60: cr(c.llm + 60 * c.veo_per_sec + 8 * c.stitch_per_clip, "veo"),
+    film60k: cr(c.llm + 60 * c.kling_per_sec + 6 * c.stitch_per_clip, "kling"),
+    imgPro: cr(c.img_pro), imgFast: cr(c.img_fast), imgNb3: cr(c.img_nb3),
     music:  cr(c.music_per_min), voice: cr(c.voice_per_1k), prompt: cr(c.llm)
   };
 };
@@ -2733,7 +2734,7 @@ const priceTable = () => {
     ["🎬 Veo 3.1 video · 8 s", P.veo8], ["🎬 Veo 3.1 video · 16 s", P.veo16], ["🎬 Veo 3.1 video · 24 s", P.veo24],
     ["⚡ Kling 3 video · 8 s", P.kling8], ["⚡ Kling 3 video · 24 s", P.kling24],
     ["🎞️ Short film · 60 s (Veo 3.1)", P.film60], ["🎞️ Short film · 60 s (Kling 3)", P.film60k],
-    ["🖼️ Pro image / character", P.imgPro], ["🖼️ Fast image", P.imgFast],
+    ["🖼️ Pro image / character", P.imgPro], ["🍌 Nano Banana 3 image", P.imgNb3], ["🖼️ Fast image", P.imgFast],
     ["🎵 Music · 1 minute", P.music], ["🎙️ Voice · 1,000 characters", P.voice], ["✨ Prompt Pro", P.prompt]
   ];
   return `<div class="price-table">${rows.map(([t, c]) => `<div class="price-row"><span>${t}</span><strong>${fmtN(c)} cr · €${(c / 100).toFixed(2)}</strong></div>`).join("")}</div>`;
