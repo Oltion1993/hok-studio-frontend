@@ -1900,8 +1900,8 @@
             <p class="modal-text">Choose the engine for generation.</p>
 
             <select class="select-small video-model" id="vidModel" style="width:100%;margin-bottom:8px;">
-              <option value="veo">Veo 3.1 · Best quality, with sound</option>
-              <option value="kling">Kling 3 · Cheaper, great motion</option>
+              <option value="veo">Veo 3.1 · Best quality, with sound (fast, ~1 min per 8 s)</option>
+              <option value="kling">Kling 3 · Cheaper, great motion (slower, ~4 min per 8 s)</option>
             </select>
 
             <!-- FORMAT -->
@@ -2087,8 +2087,8 @@
 
         <h3 style="margin-top:14px;">Model</h3>
         <select class="select-small video-model" id="adModel" style="width:100%;margin-bottom:8px;">
-          <option value="veo">Veo 3.1 · Best quality, with sound</option>
-          <option value="kling">Kling 3 · Cheaper</option>
+          <option value="veo">Veo 3.1 · Best quality, with sound (fast, ~1 min per 8 s)</option>
+          <option value="kling">Kling 3 · Cheaper (slower, ~4 min per clip)</option>
         </select>
         <div style="display:flex;gap:8px;">
           <select class="select-small" id="adAspect" style="flex:1;">
@@ -2133,8 +2133,8 @@
 
         <h3 style="margin-top:14px;">Model</h3>
         <select class="select-small video-model" id="filmModel" style="width:100%;margin-bottom:8px;">
-          <option value="veo">Veo 3.1 · Best quality, with sound</option>
-          <option value="kling">Kling 3 · Cheaper</option>
+          <option value="veo">Veo 3.1 · Best quality, with sound (fast, ~1 min per 8 s)</option>
+          <option value="kling">Kling 3 · Cheaper (slower, ~4 min per clip)</option>
         </select>
 
         <h3 style="margin-top:14px;">Film length</h3>
@@ -2579,7 +2579,14 @@ const runJob = async (kind, body, { btn, preview, waitText }) => {
     body.image_consent = true;
   }
   if (btn) btn.disabled = true;
-  const t0 = Date.now(), expectMs = (body.total || body.seconds > 8 ? 60 * (body.total || body.seconds) / 8 : 90) * 1000;
+  // Measured on fal.ai: Veo ≈ 75 s per clip, Kling ≈ 4–5 min per clip. Longer videos film clips one after another;
+  // short films film all scenes at the same time.
+  const isVideo = ["video", "ad", "film"].includes(kind);
+  const perClip = body.model === "kling" ? 270 : 75;
+  const clips = kind === "film" ? 1 : Math.max(1, Math.round((parseInt(body.seconds, 10) || 8) / 8));
+  const t0 = Date.now(), expectMs = (isVideo ? perClip * clips + (clips > 1 || kind === "film" ? 30 : 0) + (kind === "ad" || kind === "film" ? 15 : 0) : 90) * 1000;
+  const etaMin = Math.max(1, Math.round(expectMs / 60000));
+  if (isVideo && !waitText) waitText = `Generating… usually about ${etaMin} min`;
   if (preview) { preview.style.display = "flex"; preview.innerHTML = spinner(waitText || "Generating…"); }
   try {
     const res = await fetch(`${API_BASE}/api/jobs/${kind}`, { method: "POST", headers: await authHeaders(), body: JSON.stringify(body) });
@@ -2594,7 +2601,7 @@ const runJob = async (kind, body, { btn, preview, waitText }) => {
         const el = Date.now() - t0, p = s.progress;
         const byTime = Math.min(92, Math.round(el / expectMs * 100));
         const byStep = p?.total ? Math.round((p.step + 0.5) / p.total * 100) : 0;
-        preview.innerHTML = spinner(p?.label ? `${p.label}…` : (waitText || "Generating…"), Math.max(3, Math.min(95, Math.max(byTime, byStep))), el);
+        preview.innerHTML = spinner((p?.label ? `${p.label}…` : (waitText || "Generating…")) + (isVideo ? ` · about ${etaMin} min in total` : ""), Math.max(3, Math.min(95, Math.max(byTime, byStep))), el);
       }
       if (s.status === "done") { if (s.credits_left != null) setCredits(s.credits_left); renderJobResult(preview, s); toast("Ready ✅", "success"); loadUserGallery(); return s; }
       if (s.status === "failed") { setCredits(s.credits_left); throw new Error((s.error || "Generation failed") + (s.refunded ? " — credits refunded." : "")); }
