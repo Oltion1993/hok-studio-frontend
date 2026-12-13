@@ -2035,7 +2035,8 @@
           <option value="ad">📣 Ad</option>
         </select>
         <h3 style="margin-top:14px;">Language</h3>
-        <select class="select-small" id="ppLang" style="width:100%;margin-bottom:8px;"></select>
+        <select class="select-small" id="ppLang" style="width:100%;margin-bottom:6px;"></select>
+        <div style="font-size:.74rem;color:#93c5fd;line-height:1.4;margin-bottom:8px;">💡 Recommended: English — the video and image models understand English best, so results are usually better.</div>
         <h3 style="margin-top:14px;">Character (optional)</h3>
         <select class="select-small char-select" id="ppCharacter" style="width:100%;margin-bottom:8px;"></select>
 
@@ -3113,27 +3114,39 @@ document.addEventListener("DOMContentLoaded", async () => {
   addPromptProButton("vidPrompt", "video");
   addPromptProButton("adDetails", "ad", "✨ Prompt Pro — translate & improve");
   addPromptProButton("charPrompt", "image");
-  // Output language next to every Prompt Pro button: English by default + 10 more.
-  document.querySelectorAll(".prompt-pro-btn").forEach(b => {
-    if (b.parentElement.querySelector(`.pp-lang[data-for="${b.dataset.target}"]`)) return;
-    const sel = document.createElement("select");
-    sel.className = "select-small pp-lang"; sel.dataset.for = b.dataset.target; sel.title = "Language of the prompt";
-    sel.style.cssText = "margin:6px 0 0 6px;width:auto;"; sel.innerHTML = PP_LANG_OPTIONS;
-    b.insertAdjacentElement("afterend", sel);
-  });
+  // Prompt Pro: on click it first asks which language to write in (English recommended), then writes.
+  const PP_TIP = "💡 Recommended: English — Veo, Kling and the image models understand English best, so results are usually better. Pick another language if the spoken text in the video must be in that language.";
+  const ppPanelHtml = target => `
+    <div class="pp-panel" data-for="${target}" style="margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(56,189,248,.35);background:rgba(2,6,23,.85);">
+      <div style="font-size:.82rem;font-weight:600;margin-bottom:6px;">In which language should Prompt Pro write?</div>
+      <select class="select-small pp-lang" style="width:100%;margin-bottom:6px;">${PP_LANG_OPTIONS}</select>
+      <div style="font-size:.74rem;color:#93c5fd;line-height:1.4;margin-bottom:8px;">${PP_TIP}</div>
+      <div style="display:flex;gap:6px;"><button type="button" class="btn-small pp-go">✨ Write prompt</button><button type="button" class="btn-small pp-close" style="opacity:.7;">Cancel</button></div>
+    </div>`;
   document.addEventListener("click", async e => {
-    const b = e.target.closest(".prompt-pro-btn"); if (!b) return;
-    const ta = $(b.dataset.target);
-    if (!ta?.value.trim()) { toast("Write an idea first.", "error"); return; }
-    const kind = b.dataset.target === "audPrompt" && $("audMode").value === "voice" ? null : b.dataset.kind;
-    if (!kind) { toast("Prompt Pro works for music, not for the voice text.", "info"); return; }
-    b.disabled = true; const old = b.textContent; b.textContent = "✨ Writing…";
-    // Ads: include the product name so the English prompt is about the right business.
+    const b = e.target.closest(".prompt-pro-btn");
+    if (b) {
+      const ta = $(b.dataset.target);
+      if (!ta?.value.trim()) { toast("Write an idea first.", "error"); return; }
+      const kind = b.dataset.target === "audPrompt" && $("audMode").value === "voice" ? null : b.dataset.kind;
+      if (!kind) { toast("Prompt Pro works for music, not for the voice text.", "info"); return; }
+      const open = b.parentElement.querySelector(`.pp-panel[data-for="${b.dataset.target}"]`);
+      if (open) { open.remove(); return; }
+      b.insertAdjacentHTML("afterend", ppPanelHtml(b.dataset.target));
+      return;
+    }
+    const panel = e.target.closest(".pp-panel"); if (!panel) return;
+    if (e.target.closest(".pp-close")) { panel.remove(); return; }
+    const go = e.target.closest(".pp-go"); if (!go) return;
+    const pb = panel.parentElement.querySelector(`.prompt-pro-btn[data-target="${panel.dataset.for}"]`);
+    const ta = $(panel.dataset.for), kind = pb?.dataset.kind || "video";
+    const lang = panel.querySelector(".pp-lang").value || "English";
+    go.disabled = true; go.textContent = "✨ Writing…";
+    // Ads: include the product name so the prompt is about the right business.
     const idea = kind === "ad" && $("adProduct")?.value.trim() ? `Product / business: ${$("adProduct").value.trim()}. ${ta.value}` : ta.value;
-    const lang = b.parentElement.querySelector(`.pp-lang[data-for="${b.dataset.target}"]`)?.value || "English";
     const d = await runJob("prompt", { prompt: idea, target: kind, lang }, {});
-    b.disabled = false; b.textContent = old;
-    if (d?.text) { ta.value = d.text; ta.dispatchEvent(new Event("input")); }
+    if (d?.text) { ta.value = d.text; ta.dispatchEvent(new Event("input")); panel.remove(); }
+    else { go.disabled = false; go.textContent = "✨ Write prompt"; }
   });
 
   // ============================================================
