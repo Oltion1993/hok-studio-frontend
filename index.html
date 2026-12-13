@@ -2651,7 +2651,7 @@ const PP_LANG_OPTIONS = PP_LANGS.map(([v, l]) => `<option value="${v}">${l}</opt
 const rulesNote = body => {
   const text = ["prompt", "product", "details", "story"].map(k => typeof body[k] === "string" ? body[k] : "").join(" ");
   return RISKY_WORDS.test(text)
-    ? "Content rules: Google Veo (Generative AI Prohibited Use Policy), Kling and the EU AI Act do not allow sexually explicit or sexually suggestive content, nudity, graphic violence or weapons, or realistic depictions of real people without their consent. Your text may break these rules, so the video model can block it — generation then takes longer or fails (credits are refunded). Describe the scene in a neutral way."
+    ? "Content rules: Google Veo (Generative AI Prohibited Use Policy), Kling and the EU AI Act do not allow sexually explicit or sexually suggestive content, nudity, graphic violence or weapons, or realistic depictions of real people without their consent. Your text may break these rules, so the video model can block it — generation then takes longer or fails. The model provider charges for every attempt, even a blocked one, so in that case only part of the credits comes back. Describe the scene in a neutral way."
     : "";
 };
 const spinner = (text, pct = 3, elapsed = 0, note = "") => `
@@ -2718,7 +2718,14 @@ const runJob = async (kind, body, { btn, preview, waitText }) => {
         preview.innerHTML = spinner((p?.label ? `${p.label}…` : (waitText || "Generating…")) + (isVideo ? ` · about ${etaMin} min in total` : ""), Math.max(3, Math.min(95, Math.max(byTime, byStep))), el, note);
       }
       if (s.status === "done") { if (s.credits_left != null) setCredits(s.credits_left); renderJobResult(preview, s); toast("Ready ✅", "success"); loadUserGallery(); return s; }
-      if (s.status === "failed") { setCredits(s.credits_left); throw new Error((s.error || "Generation failed") + (s.refunded ? " — credits refunded." : "")); }
+      if (s.status === "failed") {
+        setCredits(s.credits_left);
+        // The server explains how many credits came back and, if some were kept, why.
+        const msg = s.error || "Generation failed";
+        if (preview) preview.innerHTML = errorBox(msg);
+        toast(s.kept_credits > 0 ? "Not generated — see the explanation in the preview." : "Not generated — credits returned.", "error");
+        return null;
+      }
       if (!s.status) throw new Error(s.error || "Job lost — if credits were charged they will be refunded.");
     }
   } catch (err) {
