@@ -2735,9 +2735,9 @@ const TOPUPS = [{ id: "topup_5", price: 5 }, { id: "topup_10", price: 10 }, { id
 const planColors = ["#94a3b8", "#60a5fa", "#a78bfa", "#f87171"];
 
 // Same formula as the server: credits = ceil(cost_usd × margin × 100). Loaded from /api/pricing when available.
-let PRICING = { margin: 3, margins: { veo: 2.5, kling: 2, seedance: 1.5, seedance_hd: 1.5, h3: 2.5 }, cost_usd: { veo_per_sec: 0.15, kling_per_sec: 0.14, seedance_per_sec: 0.1345, seedance_hd_per_sec: 0.3024, h3_per_sec: 0.08, img_fast: 0.01, img_pro: 0.08, img_nb3: 0.07, voice_per_1k: 0.30, music_per_min: 0.80, llm: 0.01, stitch_per_clip: 0.01 } };
+let PRICING = { margin: 3, margins: { veo: 2.5, kling: 2, seedance: 1.6, seedance_hd: 1.6, h3: 2.5 }, cost_usd: { veo_per_sec: 0.15, kling_per_sec: 0.14, seedance_per_sec: 0.1345, seedance_hd_per_sec: 0.3024, h3_per_sec: 0.08, img_fast: 0.01, img_pro: 0.08, img_nb3: 0.07, voice_per_1k: 0.30, music_per_min: 0.80, llm: 0.01, stitch_per_clip: 0.01 } };
 const loadPricing = async () => { try { const d = await fetch(`${API_BASE}/api/pricing`).then(r => r.json()); if (d?.cost_usd) PRICING = { ...PRICING, ...d, margins: { ...PRICING.margins, ...(d.margins || {}) }, cost_usd: { ...PRICING.cost_usd, ...d.cost_usd } }; } catch {} };
-const cr = (usd, engine) => Math.max(1, Math.ceil(usd * ((engine && PRICING.margins?.[engine]) || PRICING.margin) * 100));
+const cr = (usd, engine) => Math.max(1, Math.ceil(usd * Math.max(1.6, (engine && PRICING.margins?.[engine]) || PRICING.margin) * 100));
 const PRICES = () => {
   const c = PRICING.cost_usd;
   return {
