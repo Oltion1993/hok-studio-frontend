@@ -101,7 +101,11 @@
     <h3>3. Credits and payments</h3>
     <ul>
       <li>1 credit = €0.01. The price of each generation is shown before you start it.</li>
-      <li>Credits are charged when a generation starts. If a generation fails, the credits are refunded automatically.</li>
+      <li>Credits are reserved when a generation starts.</li>
+      <li>If our own content check stops a request before it is sent to an AI model, <strong>no credits are charged</strong>.</li>
+      <li>If an AI model fails or its safety filter blocks the result, we try again (if needed with another model or a rule-compliant version of your text) and then return your credits <strong>minus what the failed attempts cost us</strong>. The model providers charge us for every attempt, even a blocked one; the part we keep only covers those attempts, payment fees and a small safety buffer. If nothing was spent, you get all credits back.</li>
+      <li>If only part of a result can be made (e.g. some scenes of a film), you receive that part and the credits for the missing part are returned on the same basis.</li>
+      <li>Right after each failed or partial generation we show you how many credits were returned, how many were kept and why.</li>
       <li>Subscriptions renew monthly and can be cancelled at any time for the end of the current period. <span class="fill">[Decide: do unused credits expire? e.g. after 12 months]</span></li>
       <li>Credits cannot be paid out in cash.</li>
     </ul>
@@ -120,7 +124,7 @@
   <!-- ================= CONTENT RULES ================= -->
   <section id="content">
     <h2>Content Rules</h2>
-    <p>To keep HOK Studio legal and safe under EU law (Digital Services Act, GDPR, AI Act) every request is checked automatically <strong>before</strong> any credits are charged. The AI models also run their own safety filters.</p>
+    <p>To keep HOK Studio legal and safe under EU law (Digital Services Act, GDPR, AI Act) every request is checked automatically <strong>before</strong> any credits are charged. The AI models also run their own safety filters; a request they block may still cost part of its credits (see Terms, section 3).</p>
     <h3>Not allowed</h3>
     <ul class="ban">
       <li><strong>Sexual or nude content</strong> of any kind.</li>

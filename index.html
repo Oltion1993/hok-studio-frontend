@@ -1821,7 +1821,7 @@
         </select>
 
         <div class="modal-meta" style="margin-top:10px;">
-          <span>The price is shown before you generate. If it fails, your credits are refunded.</span>
+          <span>The price is shown before you generate. If it fails, your credits come back minus what the failed attempts cost — you see exactly how much and why.</span>
         </div>
       </div>
     </div>
@@ -1959,7 +1959,7 @@
             <select class="select-small video-duration" id="vidDuration" style="width:100%;margin-bottom:8px;"></select>
 
             <div class="modal-meta" style="margin-top:10px;">
-              <span>The price is shown before you generate. If it fails, your credits are refunded.</span>
+              <span>The price is shown before you generate. If it fails, your credits come back minus what the failed attempts cost — you see exactly how much and why.</span>
             </div>
           </div>
         </div>
@@ -2323,7 +2323,7 @@
 
       <!-- BILLING -->
       <div class="set-panel" data-set-panel="billing">
-        <h2>Credits &amp; billing</h2><p class="set-sub">1 credit = €0.01. Failed generations are refunded automatically.</p>
+        <h2>Credits &amp; billing</h2><p class="set-sub">1 credit = €0.01. Failed generations are refunded automatically, minus what the failed attempts cost us.</p>
         <div class="set-card set-balance">
           <div><div class="set-label">Balance</div><div class="set-big" id="setCredits">0</div><div class="set-muted" id="setCreditsEur">€0.00</div></div>
           <div class="set-actions"><button class="set-btn" id="setTopup">Buy credits</button><button class="set-btn primary" id="setUpgrade">Upgrade plan</button></div>
@@ -2875,7 +2875,7 @@ const planCard = (p, i) => {
         <div class="row"><span class="ok">✓</span><span>Video 8 / 16 / 24 s · Short film up to 60 s</span></div>
         <div class="row"><span class="ok">✓</span><span>Veo 3.1 + Kling 3, images, voice, music</span></div>
         <div class="row"><span class="ok">✓</span><span>Ads, Prompt Pro, your own characters</span></div>
-        <div class="row"><span class="ok">✓</span><span>Failed generations are refunded automatically</span></div>
+        <div class="row"><span class="ok">✓</span><span>Failed generations are refunded automatically (minus the cost of failed attempts)</span></div>
         <div class="row" style="color:#64748b;font-size:12px;margin-top:6px;">Best for: ${p.best}</div>
       </div>
       <button class="plan-btn" onclick="startCheckout('${p.id}')">Get ${p.name}</button>
