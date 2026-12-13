@@ -1910,7 +1910,8 @@
             <select class="select-small video-model" id="vidModel" style="width:100%;margin-bottom:8px;">
               <option value="veo">Veo 3.1 · Best quality, with sound (fast, ~1 min per 8 s)</option>
               <option value="kling">Kling 3 · Cheaper, great motion (slower, ~4 min per 8 s)</option>
-              <option value="seedance">Seedance 2.5 · With sound, lively motion (~2 min per 8 s)</option>
+              <option value="seedance">Seedance 2.5 · With sound, lively motion, 480p (~2 min per 8 s)</option>
+<option value="seedance_hd">Seedance 2.5 HD · With sound, 720p (~2 min per 8 s)</option>
               <option value="h3">MiniMax H3 · Cheapest &amp; fastest (~1 min per 8 s)</option>
             </select>
 
@@ -2102,7 +2103,8 @@
         <select class="select-small video-model" id="adModel" style="width:100%;margin-bottom:8px;">
           <option value="veo">Veo 3.1 · Best quality, with sound (fast, ~1 min per 8 s)</option>
           <option value="kling">Kling 3 · Cheaper (slower, ~4 min per clip)</option>
-          <option value="seedance">Seedance 2.5 · With sound, lively motion (~2 min per 8 s)</option>
+          <option value="seedance">Seedance 2.5 · With sound, lively motion, 480p (~2 min per 8 s)</option>
+<option value="seedance_hd">Seedance 2.5 HD · With sound, 720p (~2 min per 8 s)</option>
           <option value="h3">MiniMax H3 · Cheapest &amp; fastest (~1 min per 8 s)</option>
         </select>
         <div style="display:flex;gap:8px;">
@@ -2161,7 +2163,8 @@
         <select class="select-small video-model" id="filmModel" style="width:100%;margin-bottom:8px;">
           <option value="veo">Veo 3.1 · Best quality, with sound (fast, ~1 min per 8 s)</option>
           <option value="kling">Kling 3 · Cheaper (slower, ~4 min per clip)</option>
-          <option value="seedance">Seedance 2.5 · With sound, lively motion (~2 min per 8 s)</option>
+          <option value="seedance">Seedance 2.5 · With sound, lively motion, 480p (~2 min per 8 s)</option>
+<option value="seedance_hd">Seedance 2.5 HD · With sound, 720p (~2 min per 8 s)</option>
           <option value="h3">MiniMax H3 · Cheapest &amp; fastest (~1 min per 8 s)</option>
         </select>
 
@@ -2305,7 +2308,7 @@
         <h3 class="set-h3">Endpoints</h3>
         <div class="set-card set-table">
           <div class="set-tr"><span class="m post">POST</span><code>/api/jobs/image</code><span>prompt, quality (fast | pro), aspect</span></div>
-          <div class="set-tr"><span class="m post">POST</span><code>/api/jobs/video</code><span>prompt, model (veo | kling | seedance | h3), seconds (8 | 16 | 24), aspect</span></div>
+          <div class="set-tr"><span class="m post">POST</span><code>/api/jobs/video</code><span>prompt, model (veo | kling | seedance | seedance_hd | h3), seconds (8 | 16 | 24), aspect</span></div>
           <div class="set-tr"><span class="m post">POST</span><code>/api/jobs/audio</code><span>prompt, mode (voice | music), seconds, voice</span></div>
           <div class="set-tr"><span class="m post">POST</span><code>/api/jobs/ad</code><span>product, details, model, seconds</span></div>
           <div class="set-tr"><span class="m post">POST</span><code>/api/jobs/film</code><span>story, model, total (24 | 40 | 60)</span></div>
@@ -2668,7 +2671,7 @@ const runJob = async (kind, body, { btn, preview, waitText }) => {
   // Measured on fal.ai: Veo ≈ 75 s per clip, Kling ≈ 4–5 min per clip. Longer videos film clips one after another;
   // short films film all scenes at the same time.
   const isVideo = ["video", "ad", "film"].includes(kind);
-  const perClip = ({ kling: 270, seedance: 120, h3: 60 })[body.model] || 75;
+  const perClip = ({ kling: 270, seedance: 120, seedance_hd: 120, h3: 60 })[body.model] || 75;
   const clips = kind === "film" ? 1 : Math.max(1, Math.round((parseInt(body.seconds, 10) || 8) / 8));
   const t0 = Date.now(), expectMs = (isVideo ? perClip * clips + (clips > 1 || kind === "film" ? 30 : 0) + (kind === "ad" || kind === "film" ? 15 : 0) : 90) * 1000;
   const etaMin = Math.max(1, Math.round(expectMs / 60000));
@@ -2716,7 +2719,7 @@ const syncDurations = (modelSel, durSel, onChange) => {
   onChange?.();
 };
 const filmScenes = (model, total) => model === "kling" ? Math.ceil(total / 10) : Math.ceil(total / 8);
-const MODEL_NAMES = { veo: "Veo 3.1", kling: "Kling 3", seedance: "Seedance 2.5", h3: "MiniMax H3" };
+const MODEL_NAMES = { veo: "Veo 3.1", kling: "Kling 3", seedance: "Seedance 2.5", seedance_hd: "Seedance 2.5 HD", h3: "MiniMax H3" };
 const setStageInfo = (modalId, text) => { const el = document.querySelector(`#${modalId} [data-stage-info]`); if (el) el.textContent = text; };
 
 // ============================================================
@@ -2732,7 +2735,7 @@ const TOPUPS = [{ id: "topup_5", price: 5 }, { id: "topup_10", price: 10 }, { id
 const planColors = ["#94a3b8", "#60a5fa", "#a78bfa", "#f87171"];
 
 // Same formula as the server: credits = ceil(cost_usd × margin × 100). Loaded from /api/pricing when available.
-let PRICING = { margin: 3, margins: { veo: 2.5, kling: 2, seedance: 2, h3: 2.5 }, cost_usd: { veo_per_sec: 0.15, kling_per_sec: 0.14, seedance_per_sec: 0.3024, h3_per_sec: 0.08, img_fast: 0.01, img_pro: 0.08, img_nb3: 0.07, voice_per_1k: 0.30, music_per_min: 0.80, llm: 0.01, stitch_per_clip: 0.01 } };
+let PRICING = { margin: 3, margins: { veo: 2.5, kling: 2, seedance: 1.5, seedance_hd: 1.5, h3: 2.5 }, cost_usd: { veo_per_sec: 0.15, kling_per_sec: 0.14, seedance_per_sec: 0.1345, seedance_hd_per_sec: 0.3024, h3_per_sec: 0.08, img_fast: 0.01, img_pro: 0.08, img_nb3: 0.07, voice_per_1k: 0.30, music_per_min: 0.80, llm: 0.01, stitch_per_clip: 0.01 } };
 const loadPricing = async () => { try { const d = await fetch(`${API_BASE}/api/pricing`).then(r => r.json()); if (d?.cost_usd) PRICING = { ...PRICING, ...d, margins: { ...PRICING.margins, ...(d.margins || {}) }, cost_usd: { ...PRICING.cost_usd, ...d.cost_usd } }; } catch {} };
 const cr = (usd, engine) => Math.max(1, Math.ceil(usd * ((engine && PRICING.margins?.[engine]) || PRICING.margin) * 100));
 const PRICES = () => {
