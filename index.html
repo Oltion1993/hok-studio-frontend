@@ -1189,6 +1189,39 @@
           Generate characters, images, videos and audio using AI.
         </p>
       
+
+        <div class="model-marquee" aria-label="AI models in HOK Studio">
+          <div class="mm-track">
+            <div class="mm-group">
+            <button type="button" class="mm-chip" data-go="video" data-sel="vidModel:veo"><span class="mm-ico">🎬</span><span class="mm-txt"><strong>Veo 3.1</strong><small>Google · video with sound</small></span></button>
+            <button type="button" class="mm-chip" data-go="image" data-sel="imgModel:nb3"><span class="mm-ico">🍌</span><span class="mm-txt"><strong>Nano Banana 3</strong><em class="mm-new">NEW</em><small>sharpest images &amp; text</small></span></button>
+            <button type="button" class="mm-chip" data-go="video" data-sel="vidModel:h3"><span class="mm-ico">⚡</span><span class="mm-txt"><strong>MiniMax H3</strong><em class="mm-new">NEW</em><small>fast &amp; budget video</small></span></button>
+            <button type="button" class="mm-chip" data-go="video" data-sel="vidModel:seedance"><span class="mm-ico">🌊</span><span class="mm-txt"><strong>Seedance 2.5</strong><em class="mm-new">NEW</em><small>ByteDance · 480p &amp; HD</small></span></button>
+            <button type="button" class="mm-chip" data-go="video" data-sel="vidModel:kling"><span class="mm-ico">🎥</span><span class="mm-txt"><strong>Kling 3</strong><small>smooth cinematic motion</small></span></button>
+            <button type="button" class="mm-chip" data-go="audio"><span class="mm-ico">🎤</span><span class="mm-txt"><strong>ElevenLabs Music</strong><small>songs with real vocals</small></span></button>
+            <button type="button" class="mm-chip" data-go="audio"><span class="mm-ico">🎞️</span><span class="mm-txt"><strong>Music video</strong><em class="mm-new">NEW</em><small>song + video together</small></span></button>
+            <button type="button" class="mm-chip" data-go="character"><span class="mm-ico">🍌</span><span class="mm-txt"><strong>Nano Banana</strong><small>keeps your character</small></span></button>
+            <button type="button" class="mm-chip" data-go="image" data-sel="imgModel:fast"><span class="mm-ico">⚡</span><span class="mm-txt"><strong>FLUX</strong><small>fastest image drafts</small></span></button>
+            <button type="button" class="mm-chip" data-go="audio"><span class="mm-ico">🗣️</span><span class="mm-txt"><strong>ElevenLabs Voice</strong><small>natural voice-over</small></span></button>
+            <button type="button" class="mm-chip" data-go="prompt"><span class="mm-ico">✨</span><span class="mm-txt"><strong>Prompt Pro</strong><small>11 languages → pro prompt</small></span></button>
+            <button type="button" class="mm-chip" data-go="ad"><span class="mm-ico">📣</span><span class="mm-txt"><strong>AI Ads</strong><small>video ads in minutes</small></span></button>
+            </div>
+            <div class="mm-group" aria-hidden="true">
+            <button type="button" class="mm-chip" data-go="video" data-sel="vidModel:veo" tabindex="-1"><span class="mm-ico">🎬</span><span class="mm-txt"><strong>Veo 3.1</strong><small>Google · video with sound</small></span></button>
+            <button type="button" class="mm-chip" data-go="image" data-sel="imgModel:nb3" tabindex="-1"><span class="mm-ico">🍌</span><span class="mm-txt"><strong>Nano Banana 3</strong><em class="mm-new">NEW</em><small>sharpest images &amp; text</small></span></button>
+            <button type="button" class="mm-chip" data-go="video" data-sel="vidModel:h3" tabindex="-1"><span class="mm-ico">⚡</span><span class="mm-txt"><strong>MiniMax H3</strong><em class="mm-new">NEW</em><small>fast &amp; budget video</small></span></button>
+            <button type="button" class="mm-chip" data-go="video" data-sel="vidModel:seedance" tabindex="-1"><span class="mm-ico">🌊</span><span class="mm-txt"><strong>Seedance 2.5</strong><em class="mm-new">NEW</em><small>ByteDance · 480p &amp; HD</small></span></button>
+            <button type="button" class="mm-chip" data-go="video" data-sel="vidModel:kling" tabindex="-1"><span class="mm-ico">🎥</span><span class="mm-txt"><strong>Kling 3</strong><small>smooth cinematic motion</small></span></button>
+            <button type="button" class="mm-chip" data-go="audio" tabindex="-1"><span class="mm-ico">🎤</span><span class="mm-txt"><strong>ElevenLabs Music</strong><small>songs with real vocals</small></span></button>
+            <button type="button" class="mm-chip" data-go="audio" tabindex="-1"><span class="mm-ico">🎞️</span><span class="mm-txt"><strong>Music video</strong><em class="mm-new">NEW</em><small>song + video together</small></span></button>
+            <button type="button" class="mm-chip" data-go="character" tabindex="-1"><span class="mm-ico">🍌</span><span class="mm-txt"><strong>Nano Banana</strong><small>keeps your character</small></span></button>
+            <button type="button" class="mm-chip" data-go="image" data-sel="imgModel:fast" tabindex="-1"><span class="mm-ico">⚡</span><span class="mm-txt"><strong>FLUX</strong><small>fastest image drafts</small></span></button>
+            <button type="button" class="mm-chip" data-go="audio" tabindex="-1"><span class="mm-ico">🗣️</span><span class="mm-txt"><strong>ElevenLabs Voice</strong><small>natural voice-over</small></span></button>
+            <button type="button" class="mm-chip" data-go="prompt" tabindex="-1"><span class="mm-ico">✨</span><span class="mm-txt"><strong>Prompt Pro</strong><small>11 languages → pro prompt</small></span></button>
+            <button type="button" class="mm-chip" data-go="ad" tabindex="-1"><span class="mm-ico">📣</span><span class="mm-txt"><strong>AI Ads</strong><small>video ads in minutes</small></span></button>
+            </div>
+          </div>
+        </div>
         <div class="home-grid">
           <div class="home-card" data-open="character">
             <span class="home-icon">🎭</span>
@@ -3764,6 +3797,12 @@ curl ${API_BASE}/api/jobs/JOB_ID -H "Authorization: Bearer hok_YOUR_KEY"
   .home-note { font-size: .78rem; color: #64748b; margin-top: 10px; }
 </style>
 <style>
+  /* ===== TABLET: the top bar wraps, so Sign in / Sign up never leave the screen ===== */
+  @media (min-width: 641px) and (max-width: 1180px) {
+    .topbar { flex-wrap: wrap; height: auto; padding: 10px 16px; row-gap: 10px; }
+    .tb-search { order: 3; flex-basis: 100%; max-width: none; }
+    .tb-actions { margin-left: auto; }
+  }
   /* ===== PHONE LAYOUT: menu at the bottom, compact top bar, 2 cards per row ===== */
   @media (max-width: 640px) {
     html, body { overflow-x: hidden; }
@@ -3813,6 +3852,47 @@ curl ${API_BASE}/api/jobs/JOB_ID -H "Authorization: Bearer hok_YOUR_KEY"
     .studio-stage { min-height: 34vh !important; }
   }
 </style>
+<style>
+  /* ===== MODEL STRIP: all our AI models, scrolling ===== */
+  .model-marquee {
+    position: relative; overflow: hidden; margin: 22px auto 0; max-width: 1100px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .mm-track { display: flex; width: max-content; animation: mm-scroll 45s linear infinite; }
+  .model-marquee:hover .mm-track, .model-marquee:focus-within .mm-track { animation-play-state: paused; }
+  .mm-group { display: flex; gap: 12px; padding-right: 12px; }
+  .mm-chip {
+    display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 10px; border-radius: 999px;
+    border: 1px solid rgba(148,163,184,.18); background: linear-gradient(135deg, rgba(56,189,248,.12), rgba(168,85,247,.12)), #020617;
+    color: #e5e7eb; cursor: pointer; text-align: left; white-space: nowrap; font: inherit;
+    transition: border-color .15s, transform .15s;
+  }
+  .mm-chip:hover { border-color: #38bdf8; transform: translateY(-2px); }
+  .mm-ico { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; background: rgba(15,23,42,.9); border: 1px solid #1e293b; }
+  .mm-txt { display: grid; grid-template-columns: auto auto; column-gap: 6px; align-items: center; line-height: 1.2; }
+  .mm-txt strong { font-size: .86rem; font-weight: 700; }
+  .mm-txt small { grid-column: 1 / -1; font-size: .7rem; color: #94a3b8; }
+  .mm-new { font-style: normal; font-size: .58rem; font-weight: 800; letter-spacing: .05em; padding: 2px 6px; border-radius: 999px; background: linear-gradient(135deg, #f97316, #ec4899); color: #fff; justify-self: start; }
+  @keyframes mm-scroll { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .mm-track { animation-duration: 140s; } }
+  @media (max-width: 640px) {
+    .model-marquee { margin-top: 14px; }
+    .mm-track { animation-duration: 35s; }
+    .mm-chip { padding: 7px 12px 7px 7px; gap: 8px; }
+    .mm-ico { width: 28px; height: 28px; font-size: .9rem; }
+    .mm-txt strong { font-size: .78rem; }
+    .mm-txt small { font-size: .64rem; }
+  }
+</style>
+<script>
+  // A model in the strip opens the matching create window (same as the cards below).
+  document.querySelectorAll(".mm-chip").forEach(chip => chip.addEventListener("click", () => {
+    document.querySelector(`.home-card[data-open="${chip.dataset.go}"]`)?.click();
+    if (chip.dataset.sel) setTimeout(() => { const [id, v] = chip.dataset.sel.split(":"), el = document.getElementById(id); if (el && [...el.options].some(o => o.value === v)) { el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); } }, 120);
+    if (chip.textContent.includes("Music video")) setTimeout(() => { const c = document.getElementById("audMusicVideo"); if (c && !c.checked) c.click(); }, 150);
+  }));
+</script>
 </body>
 
 </html>
