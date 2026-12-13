@@ -3763,6 +3763,56 @@ curl ${API_BASE}/api/jobs/JOB_ID -H "Authorization: Bearer hok_YOUR_KEY"
   .home-plans .upgrade-grid { margin-top: 4px; }
   .home-note { font-size: .78rem; color: #64748b; margin-top: 10px; }
 </style>
+<style>
+  /* ===== PHONE LAYOUT: menu at the bottom, compact top bar, 2 cards per row ===== */
+  @media (max-width: 640px) {
+    html, body { overflow-x: hidden; }
+    .app { grid-template-columns: minmax(0, 1fr); }
+    .main { padding-bottom: calc(70px + env(safe-area-inset-bottom)); min-width: 0; }
+
+    .sidebar {
+      position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 2500;
+      height: auto; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      flex-direction: row; border-right: 0; border-top: 1px solid #1e293b;
+      background: rgba(5, 6, 10, .96); backdrop-filter: blur(10px);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .sidebar::-webkit-scrollbar { display: none; }
+    .sidebar .sb-brand, .sidebar .sb-footer { display: none; }
+    .sb-nav { flex-direction: row; margin: 0; gap: 2px; width: max-content; }
+    .sb-item { flex-direction: column; gap: 3px; padding: 6px 8px; min-width: 58px; border-radius: 10px; font-size: .62rem; justify-content: center; }
+    .sb-item span { display: block !important; white-space: nowrap; }
+    .sb-icon { width: 20px; height: 20px; }
+
+    .topbar { gap: 8px; padding: 8px 10px; }
+    .tb-breadcrumb { display: none; }
+    .tb-actions { width: 100%; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
+    .tb-actions > * { flex-shrink: 0; }
+    .tb-actions .btn-small { padding: 7px 11px; font-size: .78rem; }
+    .tb-pill { padding: 5px 10px; font-size: .76rem; margin-right: auto; }
+    #btnOpenCreate { display: none; }
+    .tb-search { padding: 6px 12px; }
+
+    .home-create { margin-top: 18px; padding: 0 2px; }
+    .home-title { font-size: 1.45rem; line-height: 1.25; }
+    .home-sub { font-size: .85rem; }
+    .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; margin-top: 18px; }
+    .home-card { padding: 16px 10px; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,.5); }
+    .home-card:hover { transform: none; }
+    .home-icon { font-size: 1.7rem; margin-bottom: 6px; }
+    .home-card h3 { font-size: .9rem; }
+    .home-card p { font-size: .72rem; line-height: 1.35; }
+
+    .char-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
+    .char-img { height: 170px !important; }
+    .char-body { padding: 8px; }
+    .char-name { font-size: .8rem; }
+    .char-meta { font-size: .66rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .char-pill { display: none; }
+
+    .studio-stage { min-height: 34vh !important; }
+  }
+</style>
 </body>
 
 </html>
