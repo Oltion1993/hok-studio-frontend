@@ -1995,12 +1995,35 @@
           <select class="select-small char-select" id="audCharacter" style="width:100%;margin-bottom:8px;"></select>
 
           <h3 style="margin-top:14px;">Length</h3>
-          <input type="range" min="10" max="180" step="5" value="30" id="audSeconds" style="width:100%;" />
-          <p class="modal-text">Duration: <strong><span id="audSecondsValue">30</span>s</strong></p>
+          <input type="range" min="10" max="300" step="5" value="60" id="audSeconds" style="width:100%;" />
+          <p class="modal-text" id="audSecondsLine">Duration: <strong><span id="audSecondsValue">60</span>s</strong> · billed per started minute</p>
 
           <label class="modal-text" style="display:flex;gap:8px;align-items:center;margin-top:8px;">
             <input type="checkbox" id="audInstrumental" /> Instrumental only (no vocals)
           </label>
+
+          <label class="modal-text" style="display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:600;">
+            <input type="checkbox" id="audMusicVideo" /> 🎬 Also make a music video (song + video together)
+          </label>
+          <div id="audMvBlock" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(56,189,248,.3);">
+            <p class="modal-text" style="margin-top:0;">The song becomes the sound of the video. Price = song + video.</p>
+            <select class="select-small" id="audMvLength" style="width:100%;margin-bottom:6px;">
+              <option value="24">24 seconds</option>
+              <option value="40">40 seconds</option>
+              <option value="60" selected>60 seconds</option>
+            </select>
+            <select class="select-small" id="audMvModel" style="width:100%;margin-bottom:6px;">
+              <option value="veo">Veo 3.1 · Best quality</option>
+              <option value="kling">Kling 3 · Great motion</option>
+              <option value="seedance">Seedance 2.5 · 480p, lively motion</option>
+              <option value="seedance_hd">Seedance 2.5 HD · 720p</option>
+              <option value="h3" selected>MiniMax H3 · Cheapest &amp; fastest</option>
+            </select>
+            <select class="select-small" id="audMvAspect" style="width:100%;">
+              <option value="9:16">9:16 TikTok / Reels</option>
+              <option value="16:9">16:9 YouTube</option>
+            </select>
+          </div>
         </div>
       </div>
     </div>
@@ -2670,10 +2693,10 @@ const runJob = async (kind, body, { btn, preview, waitText }) => {
   if (btn) btn.disabled = true;
   // Measured on fal.ai: Veo ≈ 75 s per clip, Kling ≈ 4–5 min per clip. Longer videos film clips one after another;
   // short films film all scenes at the same time.
-  const isVideo = ["video", "ad", "film"].includes(kind);
+  const isVideo = ["video", "ad", "film", "musicvideo"].includes(kind);
   const perClip = ({ kling: 270, seedance: 120, seedance_hd: 120, h3: 60 })[body.model] || 75;
-  const clips = kind === "film" ? 1 : Math.max(1, Math.round((parseInt(body.seconds, 10) || 8) / 8));
-  const t0 = Date.now(), expectMs = (isVideo ? perClip * clips + (clips > 1 || kind === "film" ? 30 : 0) + (kind === "ad" || kind === "film" ? 15 : 0) : 90) * 1000;
+  const clips = kind === "film" || kind === "musicvideo" ? 1 : Math.max(1, Math.round((parseInt(body.seconds, 10) || 8) / 8));
+  const t0 = Date.now(), expectMs = (isVideo ? perClip * clips + (clips > 1 || kind === "film" ? 30 : 0) + (kind === "ad" || kind === "film" ? 15 : kind === "musicvideo" ? 75 : 0) : 90) * 1000;
   const etaMin = Math.max(1, Math.round(expectMs / 60000));
   if (isVideo && !waitText) waitText = `Generating… usually about ${etaMin} min`;
   const note = isVideo ? rulesNote(body) : "";
@@ -2735,7 +2758,7 @@ const TOPUPS = [{ id: "topup_5", price: 5 }, { id: "topup_10", price: 10 }, { id
 const planColors = ["#94a3b8", "#60a5fa", "#a78bfa", "#f87171"];
 
 // Same formula as the server: credits = ceil(cost_usd × margin × 100). Loaded from /api/pricing when available.
-let PRICING = { margin: 3, margins: { veo: 2.5, kling: 2, seedance: 1.6, seedance_hd: 1.6, h3: 2.5 }, cost_usd: { veo_per_sec: 0.15, kling_per_sec: 0.14, seedance_per_sec: 0.1345, seedance_hd_per_sec: 0.3024, h3_per_sec: 0.08, img_fast: 0.01, img_pro: 0.08, img_nb3: 0.07, voice_per_1k: 0.30, music_per_min: 0.80, llm: 0.01, stitch_per_clip: 0.01 } };
+let PRICING = { margin: 3, margins: { music: 2, veo: 2.5, kling: 2, seedance: 1.6, seedance_hd: 1.6, h3: 2.5 }, cost_usd: { veo_per_sec: 0.15, kling_per_sec: 0.14, seedance_per_sec: 0.1345, seedance_hd_per_sec: 0.3024, h3_per_sec: 0.08, img_fast: 0.01, img_pro: 0.08, img_nb3: 0.07, voice_per_1k: 0.30, music_per_min: 0.60, llm: 0.01, stitch_per_clip: 0.01 } };
 const loadPricing = async () => { try { const d = await fetch(`${API_BASE}/api/pricing`).then(r => r.json()); if (d?.cost_usd) PRICING = { ...PRICING, ...d, margins: { ...PRICING.margins, ...(d.margins || {}) }, cost_usd: { ...PRICING.cost_usd, ...d.cost_usd } }; } catch {} };
 const cr = (usd, engine) => Math.max(1, Math.ceil(usd * Math.max(1.6, (engine && PRICING.margins?.[engine]) || PRICING.margin) * 100));
 const PRICES = () => {
@@ -2749,7 +2772,7 @@ const PRICES = () => {
     film60: cr(c.llm + 60 * c.veo_per_sec + 8 * c.stitch_per_clip, "veo"),
     film60k: cr(c.llm + 60 * c.kling_per_sec + 6 * c.stitch_per_clip, "kling"),
     imgPro: cr(c.img_pro), imgFast: cr(c.img_fast), imgNb3: cr(c.img_nb3),
-    music:  cr(c.music_per_min), voice: cr(c.voice_per_1k), prompt: cr(c.llm)
+    music:  cr(c.music_per_min, "music"), voice: cr(c.voice_per_1k), prompt: cr(c.llm)
   };
 };
 const fmtN = n => n.toLocaleString("en-US");
@@ -3242,14 +3265,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     const btn = $("btnCreateAudio"), costEl = $("audCreditsCost"), preview = $("previewBoxAudio");
     const mode = $("audMode"), prompt = $("audPrompt"), secs = $("audSeconds"), charSel = $("audCharacter");
     if (!btn) return;
-    const refresh = () => quote("audio", { mode: mode.value, seconds: secs.value, prompt: prompt.value }, costEl);
+    const mv = $("audMusicVideo"), mvLen = $("audMvLength"), mvModel = $("audMvModel"), mvAspect = $("audMvAspect");
+    const isMv = () => mode.value === "music" && mv.checked;
+    const refresh = () => {
+      const on = isMv();
+      $("audMvBlock").style.display = on ? "block" : "none";
+      secs.style.display = $("audSecondsLine").style.display = on ? "none" : "";
+      btn.textContent = mode.value !== "music" ? "Generate voice" : on ? "Generate music video" : "Generate song";
+      if (on) quote("musicvideo", { model: mvModel.value, total: mvLen.value, prompt: prompt.value }, costEl);
+      else quote("audio", { mode: mode.value, seconds: secs.value, prompt: prompt.value }, costEl);
+    };
+    [mv, mvLen, mvModel, mvAspect].forEach(el => el.addEventListener("change", refresh));
     const applyMode = () => {
       const music = mode.value === "music";
       $("audVoiceBlock").style.display = music ? "none" : "block";
       $("audMusicBlock").style.display = music ? "block" : "none";
       $("audPromptTitle").textContent = music ? "Describe the song" : "Text for the voice";
       prompt.placeholder = music ? "Example: upbeat Albanian pop song about summer in Durrës, female vocals, catchy chorus" : "Write what the voice should say...";
-      btn.textContent = music ? "Generate song" : "Generate voice";
       refresh();
     };
     mode.addEventListener("change", applyMode);
@@ -3259,6 +3291,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     applyMode();
     btn.addEventListener("click", async () => {
       if (!prompt.value.trim()) { toast("Write something first.", "error"); return; }
+      if (isMv()) {
+        await runJob("musicvideo", { prompt: prompt.value, model: mvModel.value, total: mvLen.value, aspect: mvAspect.value, instrumental: $("audInstrumental").checked, character: await resolveCharacter(charSel.value) },
+          { btn, preview, waitText: "Composing the song and filming the music video…" });
+        return;
+      }
       const body = mode.value === "music"
         ? { mode: "music", prompt: prompt.value, seconds: secs.value, instrumental: $("audInstrumental").checked, character: await resolveCharacter(charSel.value) }
         : { mode: "voice", prompt: prompt.value, voice: $("audVoiceName").textContent, stability: $("audStability").value, similarity: $("audSimilarity").value };
