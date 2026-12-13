@@ -695,6 +695,13 @@
       font-size: 0.78rem;
     }
 
+    .ref-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .ref-strip:empty { display: none; }
+    .ref-thumb { position: relative; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(148,163,184,.3); background: #020617; }
+    .ref-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ref-thumb span { position: absolute; left: 4px; bottom: 3px; font-size: 10px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #000; }
+    .ref-thumb button { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border: 0; border-radius: 50%; background: rgba(2,6,23,.8); color: #f87171; font-size: 12px; line-height: 20px; cursor: pointer; padding: 0; }
+    .upload-area.drag-over { border-color: #a78bfa !important; background: rgba(167,139,250,.08); }
     .upload-input {
       position: absolute;
       inset: 0;
@@ -1721,7 +1728,7 @@
           <div class="upload-inner">
             <div class="upload-icon">🖼️</div>
             <div class="upload-text">
-              <strong id="imgUploadTitle">Click or drop an image</strong>
+              <strong id="imgUploadTitle">Click or drop up to 4 photos</strong>
               <span id="imgUploadTypes">PNG / JPG · Optional</span>
             </div>
           </div>
@@ -2074,11 +2081,11 @@
         <div id="previewBoxAd" class="job-preview"></div>
       </div>
       <div class="modal-col">
-        <h3>Product photo (optional)</h3>
+        <h3>Product photos (optional)</h3>
         <div class="upload-area">
           <div class="upload-inner">
             <div class="upload-icon">📦</div>
-            <div class="upload-text"><strong>Click or drop a photo</strong><span>PNG / JPG · becomes the first frame</span></div>
+            <div class="upload-text"><strong>Click or drop up to 4 photos</strong><span>Product, logo, people · PNG / JPG</span></div>
           </div>
           <input type="file" class="upload-input" id="adFile" accept="image/*" />
         </div>
@@ -2131,6 +2138,17 @@
         <h3>Main character</h3>
         <p class="modal-text">Recommended: keeps the same face in every scene.</p>
         <select class="select-small char-select" id="filmCharacter" style="width:100%;margin-bottom:8px;"></select>
+
+        <h3 style="margin-top:14px;">Reference photos (optional)</h3>
+        <p class="modal-text">Up to 4 photos of people, products or places that should appear in the film.</p>
+        <div class="upload-area">
+          <div class="upload-inner">
+            <div class="upload-icon">🖼️</div>
+            <div class="upload-text"><strong>Click or drop up to 4 photos</strong><span>PNG / JPG</span></div>
+          </div>
+          <input type="file" class="upload-input" id="filmFile" accept="image/*" multiple />
+        </div>
+        <label class="consent-upload"><input type="checkbox" /> <span>I own these photos and everyone shown in them agreed. No photos of other real people without consent.</span></label>
 
         <h3 style="margin-top:14px;">Model</h3>
         <select class="select-small video-model" id="filmModel" style="width:100%;margin-bottom:8px;">
@@ -2393,6 +2411,52 @@ const fileToDataUrl = file => new Promise(resolve => {
 });
 const eur = c => `${c} credits (€${(c / 100).toFixed(2)})`;
 
+// Up to 4 reference photos per upload box: click or drag & drop (several at once), thumbnails with ✕.
+// Photos are shrunk to 1280 px before upload. One photo = first frame; 2–4 photos = "reference" mode.
+const shrinkImage = (file, max = 1280) => new Promise(resolve => {
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    resolve(c.toDataURL("image/jpeg", 0.9));
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); fileToDataUrl(file).then(resolve); };
+  img.src = url;
+});
+const refPicker = (input, { max = 4, onChange } = {}) => {
+  if (!input) return { files: () => [], count: () => 0, dataUrls: async () => [], clear() {} };
+  const area = input.closest(".upload-area");
+  const title = area?.querySelector(".upload-text strong"), sub = area?.querySelector(".upload-text span");
+  const title0 = title?.textContent, sub0 = sub?.textContent;
+  input.multiple = true; input.setAttribute("accept", "image/*");
+  const strip = document.createElement("div"); strip.className = "ref-strip"; area?.after(strip);
+  let list = [];
+  const render = () => {
+    strip.innerHTML = "";
+    list.forEach((f, i) => {
+      const t = document.createElement("div"); t.className = "ref-thumb";
+      t.innerHTML = `<img alt="" /><span>${i + 1}</span><button type="button" title="Remove">✕</button>`;
+      const u = URL.createObjectURL(f); t.querySelector("img").src = u; t.querySelector("img").onload = () => URL.revokeObjectURL(u);
+      t.querySelector("button").onclick = () => { list.splice(i, 1); render(); onChange?.(); };
+      strip.appendChild(t);
+    });
+    if (title) title.textContent = list.length ? `${list.length} of ${max} photos added${list.length < max ? " · drop more" : ""}` : title0;
+    if (sub) sub.textContent = list.length > 1 ? "Reference mode: these people / products appear in the result" : list.length === 1 ? "1 photo = first frame · add more for reference mode" : sub0;
+  };
+  const add = files => {
+    const imgs = [...files].filter(f => f.type.startsWith("image/"));
+    const room = max - list.length;
+    if (imgs.length > room) toast(`Up to ${max} photos — ${imgs.length - room} not added.`, "info");
+    list = list.concat(imgs.slice(0, Math.max(0, room))); input.value = ""; render(); onChange?.();
+  };
+  input.addEventListener("change", () => { if (input.files?.length) add(input.files); });
+  ["dragenter", "dragover"].forEach(ev => area?.addEventListener(ev, e => { e.preventDefault(); area.classList.add("drag-over"); }));
+  ["dragleave", "drop"].forEach(ev => area?.addEventListener(ev, () => area.classList.remove("drag-over")));
+  area?.addEventListener("drop", e => { e.preventDefault(); if (e.dataTransfer?.files?.length) add(e.dataTransfer.files); });
+  return { files: () => list, count: () => list.length, dataUrls: () => Promise.all(list.map(f => shrinkImage(f))), clear() { list = []; render(); onChange?.(); } };
+};
+
 const closeAllModals = () => {
   document.querySelectorAll(".modal-backdrop").forEach(m => m.style.display = "none");
   document.body.style.overflow = "auto";
@@ -2574,7 +2638,7 @@ const renderJobResult = (preview, d) => {
 // Starts a job on the server, waits for it, and returns the result (or null on failure).
 const runJob = async (kind, body, { btn, preview, waitText }) => {
   if (!currentUser) { openAuth("signin"); return null; }
-  if (body.reference_image) {
+  if (body.reference_image || body.reference_images?.length) {
     const cb = (preview || btn)?.closest(".modal-backdrop")?.querySelector(".consent-upload input");
     if (cb && !cb.checked) { toast("Please confirm you own the photo and have consent of anyone in it.", "error"); cb.closest(".consent-upload").classList.add("shake"); setTimeout(() => cb.closest(".consent-upload").classList.remove("shake"), 600); return null; }
     body.image_consent = true;
@@ -3057,7 +3121,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
       canvas.toBlob(b => {
         const dt = new DataTransfer(); dt.items.add(new File([b], "camera.jpg", { type: "image/jpeg" }));
-        if (fileInput) fileInput.files = dt.files;
+        if (fileInput) { fileInput.files = dt.files; fileInput.dispatchEvent(new Event("change")); }
         stream?.getTracks().forEach(t => t.stop()); box.style.display = "none";
         toast("Photo captured ✅", "success"); onCaptured?.();
       }, "image/jpeg", 0.92);
@@ -3084,15 +3148,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     const btn = $("btnCreateImage"), costEl = $("imgCreditsCost"), preview = $("previewBoxImage"), file = $("imgFile");
     const quality = $("imgModel"), aspect = $("imgAspect"), charSel = $("imgCharacter");
     if (!btn) return;
-    const body = () => ({ quality: quality.value, aspect: aspect.value, reference_image: file?.files?.length ? "x" : "", character: charSel.value ? { image: "x" } : null });
+    let refs;
+    const body = () => ({ quality: quality.value, aspect: aspect.value, reference_count: refs?.count() || 0, character: charSel.value ? { image: "x" } : null });
     const refresh = () => quote("image", body(), costEl);
-    [quality, aspect, charSel, file].forEach(el => el?.addEventListener("change", refresh));
+    refs = refPicker(file, { onChange: refresh });
+    [quality, aspect, charSel].forEach(el => el?.addEventListener("change", refresh));
     MODALS.image.addEventListener("hok:open", refresh);
     cameraTo($("btnImgOpenCamera"), $("imgCameraBox"), $("imgCameraVideo"), $("imgCameraCanvas"), $("btnImgTakePhoto"), file, refresh);
     btn.addEventListener("click", async () => {
       const prompt = $("imgPrompt").value.trim();
       if (!prompt) { toast("Write a prompt first.", "error"); return; }
-      await runJob("image", { prompt, quality: quality.value, aspect: aspect.value, reference_image: await fileToDataUrl(file?.files?.[0]), character: await resolveCharacter(charSel.value) },
+      await runJob("image", { prompt, quality: quality.value, aspect: aspect.value, reference_images: await refs.dataUrls(), character: await resolveCharacter(charSel.value) },
         { btn, preview, waitText: "Generating image…" });
     });
   })();
@@ -3102,9 +3168,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const btn = $("btnCreateVideo"), costEl = $("vidCreditsCost"), preview = $("previewBoxVideo"), file = $("vidFile");
     const model = $("vidModel"), dur = $("vidDuration"), aspect = $("vidAspect"), charSel = $("vidCharacter");
     if (!btn) return;
-    file?.setAttribute("accept", "image/*");
-    const types = $("vidUploadTypes"); if (types) types.textContent = "PNG / JPG · becomes the first frame";
-    const hint = $("vidUploadHint"); if (hint) hint.textContent = "• Optional. A photo or a character makes the video start from that image.";
+    const types = $("vidUploadTypes"); if (types) types.textContent = "PNG / JPG · up to 4 photos";
+    const ttl = $("vidUploadTitle"); if (ttl) ttl.textContent = "Click or drop up to 4 photos";
+    const hint = $("vidUploadHint"); if (hint) hint.textContent = "• 1 photo = the video starts from it. 2–4 photos = the people / products in them appear in the video.";
+    const refs = refPicker(file);
     const refresh = () => { quote("video", { model: model.value, seconds: dur.value }, costEl); setStageInfo("modalVideo", `${aspect.value} · ${dur.value}s · ${model.value === "kling" ? "Kling 3" : "Veo 3.1"}`); };
     aspect.addEventListener("change", refresh);
     syncDurations(model, dur, refresh);
@@ -3113,7 +3180,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     btn.addEventListener("click", async () => {
       const prompt = $("vidPrompt").value.trim();
       if (!prompt) { toast("Write a prompt first.", "error"); return; }
-      await runJob("video", { prompt, model: model.value, seconds: dur.value, aspect: aspect.value, reference_image: await fileToDataUrl(file?.files?.[0]), character: await resolveCharacter(charSel.value) },
+      await runJob("video", { prompt, model: model.value, seconds: dur.value, aspect: aspect.value, reference_images: await refs.dataUrls(), character: await resolveCharacter(charSel.value) },
         { btn, preview, waitText: +dur.value > 8 ? `Generating a ${dur.value}-second video (${dur.value / 8 * 2}–${dur.value / 8 * 3} minutes)…` : "Generating video (1–3 minutes)…" });
     });
   })();
@@ -3177,6 +3244,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const btn = $("btnCreateAd"), costEl = $("adCost"), preview = $("previewBoxAd"), file = $("adFile");
     const model = $("adModel"), dur = $("adDuration");
     if (!btn) return;
+    const refs = refPicker(file);
     const refresh = () => { quote("ad", { model: model.value, seconds: dur.value }, costEl); setStageInfo("modalAd", `${$("adAspect").value} · ${dur.value}s · ${model.value === "kling" ? "Kling 3" : "Veo 3.1"}`); };
     $("adAspect").addEventListener("change", refresh);
     syncDurations(model, dur, refresh);
@@ -3185,7 +3253,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const product = $("adProduct").value.trim();
       if (!product) { toast("Write the product name first.", "error"); return; }
       await runJob("ad", { product, details: $("adDetails").value, style: $("adStyle").value, model: model.value, seconds: dur.value, aspect: $("adAspect").value,
-        reference_image: await fileToDataUrl(file?.files?.[0]), character: await resolveCharacter($("adCharacter").value) },
+        reference_images: await refs.dataUrls(), character: await resolveCharacter($("adCharacter").value) },
         { btn, preview, waitText: "Writing the script and filming the ad (1–3 minutes)…" });
     });
   })();
@@ -3195,6 +3263,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const btn = $("btnCreateFilm"), costEl = $("filmCost"), preview = $("previewBoxFilm");
     const model = $("filmModel"), len = $("filmLength"), aspect = $("filmAspect");
     if (!btn) return;
+    const refs = refPicker($("filmFile"));
     const refresh = () => {
       const n = filmScenes(model.value, +len.value);
       quote("film", { model: model.value, total: len.value }, costEl);
@@ -3206,8 +3275,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     btn.addEventListener("click", async () => {
       const story = $("filmStory").value.trim();
       if (!story) { toast("Write the story first.", "error"); return; }
-      if (!$("filmCharacter").value && !confirm("No character selected — scenes may show different people. Continue?")) return;
-      await runJob("film", { story, model: model.value, total: len.value, aspect: aspect.value, character: await resolveCharacter($("filmCharacter").value) },
+      if (!$("filmCharacter").value && !refs.count() && !confirm("No character selected — scenes may show different people. Continue?")) return;
+      await runJob("film", { story, model: model.value, total: len.value, aspect: aspect.value, reference_images: await refs.dataUrls(), character: await resolveCharacter($("filmCharacter").value) },
         { btn, preview, waitText: "Directing your film: writing scenes and filming them…" });
     });
   })();
