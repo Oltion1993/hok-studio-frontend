@@ -2034,6 +2034,8 @@
           <option value="music">🎵 Music</option>
           <option value="ad">📣 Ad</option>
         </select>
+        <h3 style="margin-top:14px;">Language</h3>
+        <select class="select-small" id="ppLang" style="width:100%;margin-bottom:8px;"></select>
         <h3 style="margin-top:14px;">Character (optional)</h3>
         <select class="select-small char-select" id="ppCharacter" style="width:100%;margin-bottom:8px;"></select>
 
@@ -2608,8 +2610,20 @@ const quote = (kind, body, el) => {
 };
 
 const fmtTime = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-const spinner = (text, pct = 3, elapsed = 0) => `
+// Words that Veo / Kling usually block (EU AI Act + model content rules). Only a warning — the video is still made.
+const RISKY_WORDS = /\b(sexy|sex|seksi|nude|naked|nackt|lakuriq|zhvesh\w*|nsfw|erotic\w*|erotisch|porn\w*|lingerie|dessous|unterw[aä]sche|underwear|bikini|bra|topless|cleavage|boobs?|breasts?|seductive|verf[uü]hrerisch|hot girl|onlyfans|stripper|lap ?dance|blood|gore|gun|weapon|kill\w*)\b/i;
+// Prompt Pro output languages (the server accepts only these).
+const PP_LANGS = [["English", "🇬🇧 English"], ["Albanian", "🇦🇱 Shqip"], ["German", "🇩🇪 Deutsch"], ["French", "🇫🇷 Français"], ["Italian", "🇮🇹 Italiano"], ["Spanish", "🇪🇸 Español"], ["Portuguese", "🇵🇹 Português"], ["Turkish", "🇹🇷 Türkçe"], ["Arabic", "🇸🇦 العربية"], ["Russian", "🇷🇺 Русский"], ["Dutch", "🇳🇱 Nederlands"]];
+const PP_LANG_OPTIONS = PP_LANGS.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+const rulesNote = body => {
+  const text = ["prompt", "product", "details", "story"].map(k => typeof body[k] === "string" ? body[k] : "").join(" ");
+  return RISKY_WORDS.test(text)
+    ? "Content rules: Google Veo (Generative AI Prohibited Use Policy), Kling and the EU AI Act do not allow sexually explicit or sexually suggestive content, nudity, graphic violence or weapons, or realistic depictions of real people without their consent. Your text may break these rules, so the video model can block it — generation then takes longer or fails (credits are refunded). Describe the scene in a neutral way."
+    : "";
+};
+const spinner = (text, pct = 3, elapsed = 0, note = "") => `
   <div class="job-progress">
+    ${note ? `<div style="max-width:440px;margin-bottom:6px;padding:10px 12px;border-radius:10px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);color:#fcd34d;font-size:12.5px;line-height:1.45;text-align:left;">⚠️ ${escapeHtml(note)}</div>` : ""}
     <div class="spinner"></div>
     <div class="job-progress-label">${escapeHtml(text)}</div>
     <div class="job-progress-track"><div class="job-progress-fill" style="width:${pct}%"></div></div>
@@ -2652,7 +2666,9 @@ const runJob = async (kind, body, { btn, preview, waitText }) => {
   const t0 = Date.now(), expectMs = (isVideo ? perClip * clips + (clips > 1 || kind === "film" ? 30 : 0) + (kind === "ad" || kind === "film" ? 15 : 0) : 90) * 1000;
   const etaMin = Math.max(1, Math.round(expectMs / 60000));
   if (isVideo && !waitText) waitText = `Generating… usually about ${etaMin} min`;
-  if (preview) { preview.style.display = "flex"; preview.innerHTML = spinner(waitText || "Generating…"); }
+  const note = isVideo ? rulesNote(body) : "";
+  if (note) toast("⚠️ This prompt may break the video model's content rules — see the note.", "error");
+  if (preview) { preview.style.display = "flex"; preview.innerHTML = spinner(waitText || "Generating…", 3, 0, note); }
   try {
     const res = await fetch(`${API_BASE}/api/jobs/${kind}`, { method: "POST", headers: await authHeaders(), body: JSON.stringify(body) });
     const d = await res.json().catch(() => ({}));
@@ -2666,7 +2682,7 @@ const runJob = async (kind, body, { btn, preview, waitText }) => {
         const el = Date.now() - t0, p = s.progress;
         const byTime = Math.min(92, Math.round(el / expectMs * 100));
         const byStep = p?.total ? Math.round((p.step + 0.5) / p.total * 100) : 0;
-        preview.innerHTML = spinner((p?.label ? `${p.label}…` : (waitText || "Generating…")) + (isVideo ? ` · about ${etaMin} min in total` : ""), Math.max(3, Math.min(95, Math.max(byTime, byStep))), el);
+        preview.innerHTML = spinner((p?.label ? `${p.label}…` : (waitText || "Generating…")) + (isVideo ? ` · about ${etaMin} min in total` : ""), Math.max(3, Math.min(95, Math.max(byTime, byStep))), el, note);
       }
       if (s.status === "done") { if (s.credits_left != null) setCredits(s.credits_left); renderJobResult(preview, s); toast("Ready ✅", "success"); loadUserGallery(); return s; }
       if (s.status === "failed") { setCredits(s.credits_left); throw new Error((s.error || "Generation failed") + (s.refunded ? " — credits refunded." : "")); }
@@ -3086,15 +3102,25 @@ document.addEventListener("DOMContentLoaded", async () => {
   }));
 
   // ---- Prompt Pro shortcut buttons inside image/video/audio/film ----
-  const addPromptProButton = (textareaId, kind) => {
+  const addPromptProButton = (textareaId, kind, label = "✨ Improve with Prompt Pro") => {
     const ta = $(textareaId); if (!ta || ta.parentElement.querySelector(`.prompt-pro-btn[data-target="${textareaId}"]`)) return;
     const b = document.createElement("button");
     b.type = "button"; b.className = "btn-small prompt-pro-btn"; b.dataset.target = textareaId; b.dataset.kind = kind;
-    b.style.marginTop = "6px"; b.textContent = "✨ Improve with Prompt Pro";
+    b.style.marginTop = "6px"; b.textContent = label;
     ta.insertAdjacentElement("afterend", b);
   };
   addPromptProButton("imgPrompt", "image");
   addPromptProButton("vidPrompt", "video");
+  addPromptProButton("adDetails", "ad", "✨ Prompt Pro — translate & improve");
+  addPromptProButton("charPrompt", "image");
+  // Output language next to every Prompt Pro button: English by default + 10 more.
+  document.querySelectorAll(".prompt-pro-btn").forEach(b => {
+    if (b.parentElement.querySelector(`.pp-lang[data-for="${b.dataset.target}"]`)) return;
+    const sel = document.createElement("select");
+    sel.className = "select-small pp-lang"; sel.dataset.for = b.dataset.target; sel.title = "Language of the prompt";
+    sel.style.cssText = "margin:6px 0 0 6px;width:auto;"; sel.innerHTML = PP_LANG_OPTIONS;
+    b.insertAdjacentElement("afterend", sel);
+  });
   document.addEventListener("click", async e => {
     const b = e.target.closest(".prompt-pro-btn"); if (!b) return;
     const ta = $(b.dataset.target);
@@ -3102,7 +3128,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const kind = b.dataset.target === "audPrompt" && $("audMode").value === "voice" ? null : b.dataset.kind;
     if (!kind) { toast("Prompt Pro works for music, not for the voice text.", "info"); return; }
     b.disabled = true; const old = b.textContent; b.textContent = "✨ Writing…";
-    const d = await runJob("prompt", { prompt: ta.value, target: kind }, {});
+    // Ads: include the product name so the English prompt is about the right business.
+    const idea = kind === "ad" && $("adProduct")?.value.trim() ? `Product / business: ${$("adProduct").value.trim()}. ${ta.value}` : ta.value;
+    const lang = b.parentElement.querySelector(`.pp-lang[data-for="${b.dataset.target}"]`)?.value || "English";
+    const d = await runJob("prompt", { prompt: idea, target: kind, lang }, {});
     b.disabled = false; b.textContent = old;
     if (d?.text) { ta.value = d.text; ta.dispatchEvent(new Event("input")); }
   });
@@ -3218,13 +3247,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   (() => {
     const btn = $("btnCreatePrompt"), costEl = $("ppCost"), result = $("ppResult"), target = $("ppTarget");
     if (!btn) return;
+    if ($("ppLang") && !$("ppLang").options.length) $("ppLang").innerHTML = PP_LANG_OPTIONS;
     const refresh = () => quote("prompt", {}, costEl);
     MODALS.prompt.addEventListener("hok:open", refresh);
     btn.addEventListener("click", async () => {
       const idea = $("ppIdea").value.trim();
       if (!idea) { toast("Write your idea first.", "error"); return; }
       result.value = "Writing…";
-      const d = await runJob("prompt", { prompt: idea, target: target.value, character: await resolveCharacter($("ppCharacter").value).then(c => c && { name: c.name, desc: c.desc }) }, { btn });
+      const d = await runJob("prompt", { prompt: idea, target: target.value, lang: $("ppLang")?.value || "English", character: await resolveCharacter($("ppCharacter").value).then(c => c && { name: c.name, desc: c.desc }) }, { btn });
       result.value = d?.text || "";
     });
     $("ppCopy").addEventListener("click", () => { navigator.clipboard.writeText(result.value); toast("Copied ✅", "success"); });
